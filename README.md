@@ -1,7 +1,9 @@
 # Nuvora Boost
 
 <p align="center">
-  <img src="docs/assets/nuvora-boost-logo.png" alt="Nuvora Boost Logo" width="220"/>
+  <img src="docs/assets/nuvora-boost-logo.png"
+     alt="Nuvora Boost Logo"
+     width="220"/>
 </p>
 
 <h3 align="center">Boost Your Device. Experience More.</h3>
