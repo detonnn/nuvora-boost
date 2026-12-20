@@ -1,0 +1,64 @@
+package com.nuvora.boost.domain.repository
+
+import com.nuvora.boost.domain.model.BatteryThermalSnapshot
+import com.nuvora.boost.domain.model.CleanupOutcome
+import com.nuvora.boost.domain.model.DeviceHardwareInfo
+import com.nuvora.boost.domain.model.HistoryRecord
+import com.nuvora.boost.domain.model.InstalledAppItem
+import com.nuvora.boost.domain.model.PerformanceProfile
+import com.nuvora.boost.domain.model.RamSnapshot
+import com.nuvora.boost.domain.model.SafeOptimizationResult
+import com.nuvora.boost.domain.model.ScannableFileItem
+import com.nuvora.boost.domain.model.StorageScanResult
+import com.nuvora.boost.domain.model.StorageSnapshot
+import com.nuvora.boost.domain.model.SystemSnapshot
+import com.nuvora.boost.domain.model.UserSettings
+import kotlinx.coroutines.flow.Flow
+
+interface DeviceMonitorRepository {
+    fun getHardwareInfo(): DeviceHardwareInfo
+    suspend fun captureRamSnapshot(): RamSnapshot
+    suspend fun captureStorageSnapshot(): StorageSnapshot
+    suspend fun captureBatteryThermalSnapshot(): BatteryThermalSnapshot
+    suspend fun captureSystemSnapshot(profile: PerformanceProfile): SystemSnapshot
+    fun observeLiveSystemSnapshot(intervalMillis: Long, profile: PerformanceProfile): Flow<SystemSnapshot>
+    fun observeLiveRam(intervalMillis: Long): Flow<RamSnapshot>
+    fun observeLiveBatteryThermal(intervalMillis: Long): Flow<BatteryThermalSnapshot>
+    suspend fun runSafeOptimization(profile: PerformanceProfile): SafeOptimizationResult
+}
+
+interface SettingsRepository {
+    val settingsFlow: Flow<UserSettings>
+    suspend fun getSettings(): UserSettings
+    suspend fun setActiveProfile(profile: PerformanceProfile)
+    suspend fun recordLastScanTimestamp(timestampMillis: Long)
+    suspend fun recordLastOptimizeTimestamp(timestampMillis: Long)
+    suspend fun setSafTreeUri(uriString: String?)
+    suspend fun setLargeFileThresholdMb(megabytes: Int)
+    suspend fun setThermalAlertCelsius(celsius: Float)
+    suspend fun setShowSystemAppsByDefault(show: Boolean)
+}
+
+interface StorageCleanerRepository {
+    suspend fun scanSafDirectory(
+        treeUriString: String,
+        largeFileThresholdBytes: Long,
+        onProgress: (scannedCount: Int, currentName: String) -> Unit = { _, _ -> }
+    ): Result<StorageScanResult>
+
+    suspend fun scanAppOwnTemporaryFiles(): List<ScannableFileItem>
+
+    suspend fun deleteSelectedFiles(items: List<ScannableFileItem>): CleanupOutcome
+}
+
+interface AppManagerRepository {
+    fun hasUsageStatsPermission(): Boolean
+    suspend fun getInstalledApps(includeSystemApps: Boolean): List<InstalledAppItem>
+}
+
+interface HistoryRepository {
+    fun observeHistory(): Flow<List<HistoryRecord>>
+    suspend fun addRecord(record: HistoryRecord)
+    suspend fun deleteRecord(id: Long)
+    suspend fun clearAllHistory()
+}

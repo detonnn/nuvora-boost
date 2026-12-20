@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <!--
+      STRICT MINIMUM-PERMISSION POLICY (Nuvora Boost):
+      - NO android.permission.INTERNET (zero telemetry, zero remote servers, 100% local privacy).
+      - NO root, accessibility service, device admin, location, contacts, SMS, or broad file access.
+      - PACKAGE_USAGE_STATS: Optional user-toggled App Ops permission, used solely to show
+        last-used time and 7-day foreground duration in App Manager when explicitly authorized.
+      - REQUEST_DELETE_PACKAGES: Triggers standard Android system uninstall confirmation dialog.
+    -->
+    <uses-permission
+        android:name="android.permission.PACKAGE_USAGE_STATS"
+        tools:ignore="ProtectedPermissions" />
+    <uses-permission android:name="android.permission.REQUEST_DELETE_PACKAGES" />
+
+    <!-- Respects Android 11+ (API 30+) package visibility by querying launchable user apps -->
+    <queries>
+        <intent>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.LAUNCHER" />
+        </intent>
+    </queries>
+
+    <application
+        android:name=".NuvoraApp"
+        android:allowBackup="false"
+        android:icon="@mipmap/ic_launcher"
+        android:roundIcon="@mipmap/ic_launcher_round"
+        android:label="@string/app_name"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.NuvoraBoost">
+
+        <activity
+            android:name=".MainActivity"
+            android:exported="true"
+            android:theme="@style/Theme.NuvoraBoost.Splash">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+    </application>
+
+</manifest>
