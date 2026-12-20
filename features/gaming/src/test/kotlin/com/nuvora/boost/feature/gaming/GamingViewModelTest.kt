@@ -71,7 +71,11 @@ class GamingViewModelTest {
         }
         val appRepo = object : AppManagerRepository {
             override fun hasUsageStatsPermission(): Boolean = false
-            override suspend fun getInstalledApps(includeSystemApps: Boolean): List<InstalledAppItem> = emptyList()
+            override suspend fun getInstalledApps(
+                includeSystemApps: Boolean,
+                forceRefresh: Boolean,
+                maxCacheAgeMillis: Long
+            ): List<InstalledAppItem> = emptyList()
         }
         val settings = object : SettingsRepository {
             private val s = MutableStateFlow(UserSettings())

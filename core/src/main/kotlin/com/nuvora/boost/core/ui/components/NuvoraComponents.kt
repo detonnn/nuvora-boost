@@ -49,7 +49,7 @@ fun NuvoraCard(
     highlighted: Boolean = false,
     content: @Composable ColumnScope.() -> Unit
 ) {
-    val borderColor = if (highlighted) NuvoraColors.CyanAccent.copy(alpha = 0.55f) else NuvoraColors.CardBorder
+    val borderColor = if (highlighted) NuvoraColors.CyanAccent.copy(alpha = 0.50f) else NuvoraColors.CardBorder
     val shape = RoundedCornerShape(16.dp)
     val cardModifier = if (onClick != null) {
         modifier.clip(shape).clickable(onClick = onClick)
@@ -69,10 +69,17 @@ fun NuvoraCard(
             modifier = Modifier
                 .background(
                     Brush.verticalGradient(
-                        colors = listOf(
-                            NuvoraColors.SurfaceElevated.copy(alpha = if (highlighted) 0.55f else 0.25f),
-                            NuvoraColors.SurfaceNavy
-                        )
+                        colors = if (highlighted) {
+                            listOf(
+                                NuvoraColors.SurfaceElevated.copy(alpha = 0.90f),
+                                NuvoraColors.SurfaceNavy
+                            )
+                        } else {
+                            listOf(
+                                NuvoraColors.SurfaceElevated.copy(alpha = 0.30f),
+                                NuvoraColors.SurfaceNavy
+                            )
+                        }
                     )
                 )
                 .padding(14.dp),

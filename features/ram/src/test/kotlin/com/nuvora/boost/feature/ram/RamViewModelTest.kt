@@ -67,11 +67,13 @@ class RamViewModelTest {
         override suspend fun runSafeOptimization(profile: PerformanceProfile): SafeOptimizationResult = throw UnsupportedOperationException()
     }
 
-    private val settings = object : SettingsRepository {
-        private val state = MutableStateFlow(UserSettings())
+    private fun settingsRepo(initial: PerformanceProfile = PerformanceProfile.BALANCED) = object : SettingsRepository {
+        private val state = MutableStateFlow(UserSettings(activeProfile = initial))
         override val settingsFlow: Flow<UserSettings> = state
         override suspend fun getSettings(): UserSettings = state.value
-        override suspend fun setActiveProfile(profile: PerformanceProfile) {}
+        override suspend fun setActiveProfile(profile: PerformanceProfile) {
+            state.value = state.value.copy(activeProfile = profile)
+        }
         override suspend fun recordLastScanTimestamp(timestampMillis: Long) {}
         override suspend fun recordLastOptimizeTimestamp(timestampMillis: Long) {}
         override suspend fun setSafTreeUri(uriString: String?) {}
@@ -83,7 +85,7 @@ class RamViewModelTest {
     @Test
     fun `opening screen takes one sample and does not start periodic polling`() = runTest {
         val monitor = Monitor()
-        val vm = RamViewModel(monitor, settings)
+        val vm = RamViewModel(monitor, settingsRepo())
         val job = backgroundScope.launch(testDispatcher) { vm.uiState.collect {} }
 
         val first = vm.uiState.first { !it.isLoading }
@@ -103,13 +105,34 @@ class RamViewModelTest {
     @Test
     fun `live sampling only subscribes to periodic flow after user enables it`() = runTest {
         val monitor = Monitor()
-        val vm = RamViewModel(monitor, settings)
+        val vm = RamViewModel(monitor, settingsRepo())
         val job = backgroundScope.launch(testDispatcher) { vm.uiState.collect {} }
         vm.uiState.first { !it.isLoading }
         assertEquals(0, monitor.liveSubscriptions)
 
         vm.setLiveSampling(true)
         val live = vm.uiState.first { it.current?.timestampMillis == 9_000L }
+        assertTrue(live.liveSamplingEnabled)
+        assertEquals(1, monitor.liveSubscriptions)
+
+        job.cancel()
+    }
+
+    @Test
+    fun `daily mode suppresses periodic live sampling even when toggle requested`() = runTest {
+        val monitor = Monitor()
+        val settings = settingsRepo(PerformanceProfile.DAILY)
+        val vm = RamViewModel(monitor, settings)
+        val job = backgroundScope.launch(testDispatcher) { vm.uiState.collect {} }
+        vm.uiState.first { !it.isLoading }
+
+        vm.setLiveSampling(true)
+        assertEquals(0, monitor.liveSubscriptions)
+        assertFalse(vm.uiState.value.liveSamplingEnabled)
+
+        // Switching profile to Balanced enables live sampling immediately
+        settings.setActiveProfile(PerformanceProfile.BALANCED)
+        val live = vm.uiState.first { it.liveSamplingEnabled }
         assertTrue(live.liveSamplingEnabled)
         assertEquals(1, monitor.liveSubscriptions)
 

@@ -290,7 +290,8 @@ private fun NuvoraAppShell(
                     onBack = { navController.popBackStack() },
                     onOpenUsageAccessSettings = onOpenUsageAccessSettings,
                     onOpenAppSettings = onOpenAppDetailsSettings,
-                    onRequestUninstall = onRequestAppUninstall
+                    onRequestUninstall = onRequestAppUninstall,
+                    onNavigateToStorage = { navController.navigate(NuvoraRoutes.STORAGE) }
                 )
             }
 

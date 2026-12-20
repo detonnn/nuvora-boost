@@ -12,8 +12,10 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -45,28 +47,34 @@ class RamViewModel(
     private val manualSample = MutableStateFlow<RamSnapshot?>(null)
     private val liveSampling = MutableStateFlow(false)
 
-    // Default: ONE sample when the screen opens. Periodic sampling only if the user turns Live on.
-    private val liveRamFlow = liveSampling.flatMapLatest { live ->
-        if (live) {
-            settingsRepository.settingsFlow.flatMapLatest { settings ->
-                monitorRepository.observeLiveRam(
-                    intervalMillis = settings.activeProfile.monitoringIntervalMillis.coerceAtLeast(2_000L)
-                )
+    private val activeProfileFlow = settingsRepository.settingsFlow
+        .map { it.activeProfile }
+        .distinctUntilChanged()
+
+    // Default: ONE sample when the screen opens. Periodic sampling only if allowed by profile AND user enabled Live.
+    private val liveRamFlow = combine(liveSampling, activeProfileFlow) { live, profile ->
+        live to profile
+    }.flatMapLatest { (live, profile) ->
+        val policy = profile.policy
+        if (live && policy.allowLivePolling) {
+            monitorRepository.observeLiveRam(
+                intervalMillis = policy.minRefreshGapMillis.coerceAtLeast(2_000L)
+            ).onEach { sample ->
+                recordSample(sample, policy.maxRamHistoryPoints)
             }
         } else {
             flow { emit(monitorRepository.captureRamSnapshot()) }
+                .onEach { sample -> recordSample(sample, policy.maxRamHistoryPoints) }
         }
-    }.onEach { sample ->
-        recordSample(sample)
     }
 
     val uiState: StateFlow<RamUiState> = combine(
         liveRamFlow,
         manualSample,
         historyState,
-        settingsRepository.settingsFlow,
+        activeProfileFlow,
         liveSampling
-    ) { live, manual, history, settings, liveOn ->
+    ) { live, manual, history, profile, liveOn ->
         val effective = if (manual != null && manual.timestampMillis > live.timestampMillis) {
             manual
         } else {
@@ -83,8 +91,8 @@ class RamViewModel(
             usageHistoryPercent = history,
             peakUsagePercent = maxOf(peakUsageState.value, effective.usagePercent),
             minAvailableBytes = minAvail,
-            liveSamplingEnabled = liveOn,
-            activeProfile = settings.activeProfile
+            liveSamplingEnabled = liveOn && profile.policy.allowLivePolling,
+            activeProfile = profile
         )
     }.stateIn(
         scope = viewModelScope,
@@ -98,15 +106,16 @@ class RamViewModel(
 
     fun refreshNow() {
         viewModelScope.launch {
+            val profile = settingsRepository.getSettings().activeProfile
             val snap = monitorRepository.captureRamSnapshot()
-            recordSample(snap)
+            recordSample(snap, profile.policy.maxRamHistoryPoints)
             manualSample.value = snap
         }
     }
 
-    private fun recordSample(sample: RamSnapshot) {
+    private fun recordSample(sample: RamSnapshot, maxPoints: Int = MAX_HISTORY_POINTS) {
         synchronized(historyBuffer) {
-            if (historyBuffer.size >= MAX_HISTORY_POINTS) {
+            while (historyBuffer.size >= maxPoints.coerceAtLeast(1)) {
                 historyBuffer.removeFirst()
             }
             historyBuffer.addLast(sample.usagePercent)

@@ -46,6 +46,12 @@ class AndroidDeviceMonitorRepository(
     private val dispatchers: DispatcherProvider
 ) : DeviceMonitorRepository {
 
+    @Volatile
+    private var cachedSnapshot: SystemSnapshot? = null
+
+    @Volatile
+    private var cachedSnapshotProfile: PerformanceProfile? = null
+
     override fun getHardwareInfo(): DeviceHardwareInfo = deviceRepository.getHardwareInfo()
 
     override suspend fun captureRamSnapshot(): RamSnapshot = memoryRepository.read()
@@ -69,6 +75,20 @@ class AndroidDeviceMonitorRepository(
     }
 
     override suspend fun captureSystemSnapshot(profile: PerformanceProfile): SystemSnapshot {
+        val policy = profile.policy
+        val now = System.currentTimeMillis()
+        val existing = cachedSnapshot
+        if (policy.useCachedReadings &&
+            existing != null &&
+            cachedSnapshotProfile == profile &&
+            (now - existing.healthReport.analyzedAtMillis) < policy.snapshotCacheTtlMillis
+        ) {
+            return existing
+        }
+        return captureFreshSystemSnapshot(profile)
+    }
+
+    private suspend fun captureFreshSystemSnapshot(profile: PerformanceProfile): SystemSnapshot {
         val ram = captureRamSnapshot()
         val storage = captureStorageSnapshot()
         val batteryThermal = captureBatteryThermalSnapshot()
@@ -79,16 +99,27 @@ class AndroidDeviceMonitorRepository(
             profile = profile,
             analyzedAtMillis = System.currentTimeMillis()
         )
-        return SystemSnapshot(getHardwareInfo(), ram, storage, batteryThermal, report)
+        return SystemSnapshot(getHardwareInfo(), ram, storage, batteryThermal, report).also {
+            cachedSnapshot = it
+            cachedSnapshotProfile = profile
+        }
     }
 
     override fun observeLiveSystemSnapshot(
         intervalMillis: Long,
         profile: PerformanceProfile
     ): Flow<SystemSnapshot> = flow {
-        val minGap = intervalMillis.coerceAtLeast(2_000L)
+        val policy = profile.policy
+        val minGap = maxOf(intervalMillis, policy.minRefreshGapMillis).coerceAtLeast(2_000L)
+        var first = true
         changeTriggers().collect {
-            emit(captureSystemSnapshot(profile))
+            val snap = if (first) {
+                first = false
+                captureSystemSnapshot(profile)
+            } else {
+                captureFreshSystemSnapshot(profile)
+            }
+            emit(snap)
             delay(minGap) // throttle bursts; conflate() keeps only the newest pending trigger
         }
     }.flowOn(dispatchers.io)

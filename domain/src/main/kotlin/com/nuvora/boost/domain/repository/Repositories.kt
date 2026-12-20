@@ -53,7 +53,14 @@ interface StorageCleanerRepository {
 
 interface AppManagerRepository {
     fun hasUsageStatsPermission(): Boolean
-    suspend fun getInstalledApps(includeSystemApps: Boolean): List<InstalledAppItem>
+    suspend fun getInstalledApps(
+        includeSystemApps: Boolean,
+        forceRefresh: Boolean = false,
+        maxCacheAgeMillis: Long = 60_000L
+    ): List<InstalledAppItem>
+    suspend fun getOwnCacheSizeBytes(): Long = 0L
+    suspend fun clearOwnCache(): Long = 0L
+    fun invalidateCache() {}
 }
 
 interface HistoryRepository {

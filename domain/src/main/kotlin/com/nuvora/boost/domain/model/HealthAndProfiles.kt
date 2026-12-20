@@ -10,11 +10,11 @@ enum class PerformanceProfile(
 ) {
     DAILY(
         displayName = "Daily Mode",
-        shortTag = "Low Overhead",
-        monitoringIntervalMillis = 6_000L,
+        shortTag = "Ultra Light",
+        monitoringIntervalMillis = 15_000L,
         ramWarningPercent = 85f,
         thermalWarningCelsius = 41.0f,
-        description = "Event-driven refresh throttled to at most once per 6s while a screen is open; lowest overhead for everyday use."
+        description = "Lowest app overhead: strictly event-driven, no live polling, cached readings with age label, 5-min app metadata cache, and minimal history writes."
     ),
     BALANCED(
         displayName = "Balanced Mode",
@@ -22,7 +22,7 @@ enum class PerformanceProfile(
         monitoringIntervalMillis = 3_500L,
         ramWarningPercent = 80f,
         thermalWarningCelsius = 39.5f,
-        description = "Event-driven refresh throttled to at most once per 3.5s while a screen is open, with proactive storage/memory alerts for 4 GB devices."
+        description = "Moderate event-driven refresh (3.5s min gap while open), optional RAM live sampling, and balanced storage/memory guidance for 4 GB devices."
     ),
     GAMING(
         displayName = "Gaming Mode",
@@ -30,8 +30,11 @@ enum class PerformanceProfile(
         monitoringIntervalMillis = 2_500L,
         ramWarningPercent = 74f,
         thermalWarningCelsius = 38.5f,
-        description = "Stricter pre-session RAM and thermal checks (refresh throttled to 2.5s while open). Does not change CPU/GPU behavior."
-    )
+        description = "Stricter pre-session RAM and thermal checks (2.5s min gap while open). Does not overclock CPU/GPU, bypass thermals, or kill other apps."
+    );
+
+    val policy: MonitoringPolicy
+        get() = MonitoringPolicy.forProfile(this)
 }
 
 enum class RecommendationCategory(val label: String) {

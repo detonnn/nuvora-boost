@@ -13,7 +13,9 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -47,14 +49,17 @@ class BatteryViewModel(
     private val tempHistoryFlow = MutableStateFlow<List<Float>>(emptyList())
     private val manualSample = MutableStateFlow<BatteryThermalSnapshot?>(null)
 
-    private val liveFlow = settingsRepository.settingsFlow.flatMapLatest { settings ->
-        // Lifecycle-aware stream: stops automatically when screen closes (no background drain)
-        monitorRepository.observeLiveBatteryThermal(
-            intervalMillis = settings.activeProfile.monitoringIntervalMillis.coerceAtLeast(3_000L)
-        )
-    }.onEach { sample ->
-        recordTempSample(sample.temperatureCelsius)
-    }
+    private val liveFlow = settingsRepository.settingsFlow
+        .map { it.activeProfile }
+        .distinctUntilChanged()
+        .flatMapLatest { profile ->
+            // Lifecycle-aware stream: stops automatically when screen closes (no background drain)
+            monitorRepository.observeLiveBatteryThermal(
+                intervalMillis = profile.policy.minRefreshGapMillis.coerceAtLeast(3_000L)
+            ).onEach { sample ->
+                recordTempSample(sample.temperatureCelsius, profile.policy.maxTempHistoryPoints)
+            }
+        }
 
     val uiState: StateFlow<BatteryUiState> = combine(
         liveFlow,
@@ -93,10 +98,10 @@ class BatteryViewModel(
         }
     }
 
-    private fun recordTempSample(tempCelsius: Float) {
+    private fun recordTempSample(tempCelsius: Float, maxPoints: Int = MAX_TEMP_HISTORY) {
         if (tempCelsius <= 0f) return
         synchronized(tempHistoryBuffer) {
-            if (tempHistoryBuffer.size >= MAX_TEMP_HISTORY) {
+            while (tempHistoryBuffer.size >= maxPoints.coerceAtLeast(1)) {
                 tempHistoryBuffer.removeFirst()
             }
             tempHistoryBuffer.addLast(tempCelsius)
