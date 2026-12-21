@@ -1,7 +1,7 @@
 # Nuvora Boost
 
 <p align="center">
-  <img src="docs/assets/nuvora-boost-logo.png"
+  <img src="app/src/main/res/drawable-nodpi/ic_nuvora_logo.png"
      alt="Nuvora Boost Logo"
      width="220"/>
 </p>
