@@ -1,0 +1,61 @@
+name: NuvoraBoost
+options:
+  bundleIdPrefix: com.nuvora.boost
+  deploymentTarget:
+    iOS: "16.0"
+  xcodeVersion: "15.0"
+settings:
+  base:
+    SWIFT_VERSION: "5.9"
+    TARGETED_DEVICE_FAMILY: "1" # iPhone
+    MARKETING_VERSION: "1.0.2"
+    CURRENT_PROJECT_VERSION: "3"
+    DEVELOPMENT_LANGUAGE: en
+targets:
+  NuvoraBoost:
+    type: application
+    platform: iOS
+    sources:
+      - path: NuvoraBoost
+        excludes:
+          - Tests
+          - UITests
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.nuvora.boost.ios
+        INFOPLIST_FILE: NuvoraBoost/Resources/Info.plist
+        GENERATE_INFOPLIST_FILE: false
+        ENABLE_PREVIEWS: true
+        CODE_SIGN_STYLE: Automatic
+    info:
+      path: NuvoraBoost/Resources/Info.plist
+      properties:
+        CFBundleDisplayName: Nuvora Boost
+        CFBundleShortVersionString: "$(MARKETING_VERSION)"
+        CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
+        UILaunchScreen: {}
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+        LSSupportsOpeningDocumentsInPlace: false
+  NuvoraBoostTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - path: NuvoraBoost/Tests
+    dependencies:
+      - target: NuvoraBoost
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.nuvora.boost.ios.tests
+        GENERATE_INFOPLIST_FILE: true
+  NuvoraBoostUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources:
+      - path: NuvoraBoost/UITests
+    dependencies:
+      - target: NuvoraBoost
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.nuvora.boost.ios.uitests
+        GENERATE_INFOPLIST_FILE: true
