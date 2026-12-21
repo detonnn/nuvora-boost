@@ -1,94 +1,176 @@
 package com.nuvora.boost.core.ui.theme
 
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Typography
 import androidx.compose.material3.darkColorScheme
+import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.ReadOnlyComposable
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
 
-// Premium Midnight / Electric Cyan / Deep Teal palette calibrated for low-GPU-overhead rendering
-object NuvoraColors {
-    val DeepNavyBg = Color(0xFF070B14)
-    val SurfaceNavy = Color(0xFF10182A)
-    val SurfaceElevated = Color(0xFF151F35)
-    val CardBorder = Color(0xFF253550)
+/**
+ * Semantic color tokens for Nuvora Boost Light and Dark themes.
+ * Designed for soft contrast, clean readability, and zero heavy GPU overhead.
+ */
+@Immutable
+data class NuvoraPalette(
+    val isDark: Boolean,
+    val background: Color,
+    val surface: Color,
+    val elevatedSurface: Color,
+    val primaryAccent: Color,
+    val secondaryAccent: Color,
+    val primaryContainer: Color,
+    val onPrimary: Color,
+    val primaryText: Color,
+    val secondaryText: Color,
+    val mutedText: Color,
+    val divider: Color,
+    val trackBackground: Color,
+    val success: Color,
+    val warning: Color,
+    val danger: Color
+)
 
-    val CyanAccent = Color(0xFF16D9EA)
-    val SecondaryTeal = Color(0xFF10BFA5)
-    val BlueAccent = Color(0xFF327CF5)
-    val CyanMuted = Color(0xFF0B3544)
+val NuvoraLightPalette = NuvoraPalette(
+    isDark = false,
+    background = Color(0xFFF5F6F3),
+    surface = Color(0xFFFFFFFF),
+    elevatedSurface = Color(0xFFFFFFFF),
+    primaryAccent = Color(0xFF8BCF35),
+    secondaryAccent = Color(0xFFA7DC55),
+    primaryContainer = Color(0xFFEAF5D7),
+    onPrimary = Color(0xFF17211B),
+    primaryText = Color(0xFF17211B),
+    secondaryText = Color(0xFF788078),
+    mutedText = Color(0xFF8E968E),
+    divider = Color(0xFFE8ECE5),
+    trackBackground = Color(0xFFEBEEE8),
+    success = Color(0xFF26A269),
+    warning = Color(0xFFE5A72E),
+    danger = Color(0xFFE35D5D)
+)
 
-    val TextPrimary = Color(0xFFF1F5FA)
-    val TextSecondary = Color(0xFF94A3B8)
-    val TextMuted = Color(0xFF64748B)
+val NuvoraDarkPalette = NuvoraPalette(
+    isDark = true,
+    background = Color(0xFF101410),
+    surface = Color(0xFF1A211B),
+    elevatedSurface = Color(0xFF222B23),
+    primaryAccent = Color(0xFFA1D94A),
+    secondaryAccent = Color(0xFF83BB36),
+    primaryContainer = Color(0xFF26381D),
+    onPrimary = Color(0xFF101410),
+    primaryText = Color(0xFFF1F5EF),
+    secondaryText = Color(0xFFA2ADA0),
+    mutedText = Color(0xFF7E8A7D),
+    divider = Color(0xFF303A30),
+    trackBackground = Color(0xFF131814),
+    success = Color(0xFF42C77A),
+    warning = Color(0xFFF0B84C),
+    danger = Color(0xFFF07878)
+)
 
-    val HealthyGreen = Color(0xFF20C997)
-    val CautionAmber = Color(0xFFF4B942)
-    val CriticalCoral = Color(0xFFEF626C)
+val LocalNuvoraPalette = staticCompositionLocalOf { NuvoraLightPalette }
+
+object NuvoraTheme {
+    val colors: NuvoraPalette
+        @Composable
+        @ReadOnlyComposable
+        get() = LocalNuvoraPalette.current
 }
 
-private val NuvoraDarkColorScheme = darkColorScheme(
-    primary = NuvoraColors.CyanAccent,
-    onPrimary = Color(0xFF002029),
-    primaryContainer = NuvoraColors.CyanMuted,
-    onPrimaryContainer = NuvoraColors.CyanAccent,
-    secondary = NuvoraColors.SecondaryTeal,
-    onSecondary = Color(0xFF00231C),
-    secondaryContainer = Color(0xFF0D2E35),
-    onSecondaryContainer = Color(0xFFB4F3E8),
-    tertiary = NuvoraColors.BlueAccent,
-    background = NuvoraColors.DeepNavyBg,
-    onBackground = NuvoraColors.TextPrimary,
-    surface = NuvoraColors.SurfaceNavy,
-    onSurface = NuvoraColors.TextPrimary,
-    surfaceVariant = NuvoraColors.SurfaceElevated,
-    onSurfaceVariant = NuvoraColors.TextSecondary,
-    outline = NuvoraColors.CardBorder,
-    error = NuvoraColors.CriticalCoral,
-    onError = Color.White
-)
+private fun NuvoraPalette.toMaterialColorScheme() = if (isDark) {
+    darkColorScheme(
+        primary = primaryAccent,
+        onPrimary = onPrimary,
+        primaryContainer = primaryContainer,
+        onPrimaryContainer = primaryAccent,
+        secondary = secondaryAccent,
+        onSecondary = onPrimary,
+        secondaryContainer = elevatedSurface,
+        onSecondaryContainer = primaryText,
+        tertiary = success,
+        background = background,
+        onBackground = primaryText,
+        surface = surface,
+        onSurface = primaryText,
+        surfaceVariant = elevatedSurface,
+        onSurfaceVariant = secondaryText,
+        outline = divider,
+        outlineVariant = divider,
+        error = danger,
+        onError = Color(0xFF101410)
+    )
+} else {
+    lightColorScheme(
+        primary = primaryAccent,
+        onPrimary = onPrimary,
+        primaryContainer = primaryContainer,
+        onPrimaryContainer = primaryText,
+        secondary = secondaryAccent,
+        onSecondary = onPrimary,
+        secondaryContainer = trackBackground,
+        onSecondaryContainer = primaryText,
+        tertiary = success,
+        background = background,
+        onBackground = primaryText,
+        surface = surface,
+        onSurface = primaryText,
+        surfaceVariant = trackBackground,
+        onSurfaceVariant = secondaryText,
+        outline = divider,
+        outlineVariant = divider,
+        error = danger,
+        onError = Color.White
+    )
+}
 
 private val NuvoraTypography = Typography(
     headlineMedium = TextStyle(
         fontFamily = FontFamily.SansSerif,
         fontWeight = FontWeight.Bold,
-        fontSize = 24.sp,
-        lineHeight = 30.sp,
-        letterSpacing = (-0.3).sp
+        fontSize = 26.sp,
+        lineHeight = 32.sp,
+        letterSpacing = (-0.4).sp
     ),
     titleLarge = TextStyle(
         fontFamily = FontFamily.SansSerif,
         fontWeight = FontWeight.Bold,
-        fontSize = 19.sp,
-        lineHeight = 25.sp
+        fontSize = 20.sp,
+        lineHeight = 26.sp,
+        letterSpacing = (-0.2).sp
     ),
     titleMedium = TextStyle(
         fontFamily = FontFamily.SansSerif,
         fontWeight = FontWeight.SemiBold,
-        fontSize = 15.sp,
-        lineHeight = 21.sp
+        fontSize = 16.sp,
+        lineHeight = 22.sp
     ),
     titleSmall = TextStyle(
         fontFamily = FontFamily.SansSerif,
         fontWeight = FontWeight.SemiBold,
-        fontSize = 13.sp,
-        lineHeight = 18.sp
+        fontSize = 14.sp,
+        lineHeight = 20.sp
     ),
     bodyMedium = TextStyle(
         fontFamily = FontFamily.SansSerif,
         fontWeight = FontWeight.Normal,
-        fontSize = 13.sp,
-        lineHeight = 19.sp
+        fontSize = 14.sp,
+        lineHeight = 20.sp
     ),
     bodySmall = TextStyle(
         fontFamily = FontFamily.SansSerif,
         fontWeight = FontWeight.Normal,
-        fontSize = 12.sp,
-        lineHeight = 17.sp
+        fontSize = 12.5.sp,
+        lineHeight = 18.sp
     ),
     labelMedium = TextStyle(
         fontFamily = FontFamily.SansSerif,
@@ -99,16 +181,22 @@ private val NuvoraTypography = Typography(
     labelSmall = TextStyle(
         fontFamily = FontFamily.SansSerif,
         fontWeight = FontWeight.Medium,
-        fontSize = 11.sp,
-        lineHeight = 14.sp
+        fontSize = 11.5.sp,
+        lineHeight = 15.sp
     )
 )
 
 @Composable
-fun NuvoraTheme(content: @Composable () -> Unit) {
-    MaterialTheme(
-        colorScheme = NuvoraDarkColorScheme,
-        typography = NuvoraTypography,
-        content = content
-    )
+fun NuvoraTheme(
+    darkTheme: Boolean = isSystemInDarkTheme(),
+    content: @Composable () -> Unit
+) {
+    val palette = if (darkTheme) NuvoraDarkPalette else NuvoraLightPalette
+    CompositionLocalProvider(LocalNuvoraPalette provides palette) {
+        MaterialTheme(
+            colorScheme = palette.toMaterialColorScheme(),
+            typography = NuvoraTypography,
+            content = content
+        )
+    }
 }

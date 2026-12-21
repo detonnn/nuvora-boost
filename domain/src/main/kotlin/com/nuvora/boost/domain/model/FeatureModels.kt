@@ -3,9 +3,57 @@ package com.nuvora.boost.domain.model
 enum class StorageFileCategory(val label: String) {
     LARGE_FILE("Large File"),
     DOWNLOAD("Downloads"),
+    OLD_DOWNLOAD("Old Download"),
     DUPLICATE("Duplicate"),
-    TEMPORARY("Temporary / Residual")
+    TEMPORARY("Temporary"),
+    APK_INSTALLER("APK Installer"),
+    ARCHIVE("Archive"),
+    DOCUMENT("Document"),
+    EMPTY_DIRECTORY("Empty Folder"),
+    APP_RESIDUAL("App Residual"),
+    AUDIO_DOWNLOADED("Downloaded Audio"),
+    AUDIO_DUPLICATE("Duplicate Audio"),
+    AUDIO_OLD_DOWNLOAD("Old Audio"),
+    AUDIO_TEMPORARY("Temp Audio"),
+    AUDIO_UNKNOWN("Unknown Audio"),
+    AUDIO_OTHER("Audio"),
+    OTHER("Other")
 }
+
+enum class StoragePermissionStatus(val label: String) {
+    GRANTED("All Files Access Granted"),
+    DENIED("Access Required"),
+    LIMITED_FALLBACK("SAF Folder Fallback"),
+    LEGACY_REQUIRED("Storage Permission Required (Android 10)")
+}
+
+enum class StorageScanMode(val label: String) {
+    FULL_SHARED_STORAGE("Full Shared Storage"),
+    SAF_FOLDER("Selected Folder (SAF)"),
+    APP_CACHE_ONLY("App Cache Only")
+}
+
+enum class StorageSortOption(val label: String) {
+    SIZE_DESC("Largest First"),
+    SIZE_ASC("Smallest First"),
+    DATE_DESC("Newest First"),
+    DATE_ASC("Oldest First"),
+    TYPE("File Type")
+}
+
+enum class StorageScanStatus {
+    IDLE,
+    SCANNING,
+    PAUSED,
+    COMPLETED,
+    CANCELLED,
+    ERROR
+}
+
+data class InaccessibleLocationInfo(
+    val path: String,
+    val reason: String
+)
 
 data class ScannableFileItem(
     val uriString: String,
@@ -15,7 +63,13 @@ data class ScannableFileItem(
     val lastModifiedMillis: Long,
     val mimeType: String?,
     val categories: Set<StorageFileCategory>,
-    val duplicateGroupHash: String? = null
+    val duplicateGroupHash: String? = null,
+    val isDirectory: Boolean = false,
+    val classificationReason: String = "",
+    val fileExtension: String = "",
+    val sha256Hash: String? = null,
+    val fileId: String = "",
+    val parentPath: String = ""
 )
 
 data class StorageScanResult(
@@ -28,7 +82,50 @@ data class StorageScanResult(
     val downloadsBytes: Long,
     val duplicateRedundantBytes: Long,
     val temporaryBytes: Long,
-    val scannedAtMillis: Long
+    val scannedAtMillis: Long,
+    val scanDurationMillis: Long = 0L,
+    val scanMode: StorageScanMode = StorageScanMode.SAF_FOLDER,
+    val excludedMediaCount: Int = 0,
+    val excludedSystemCount: Int = 0,
+    val emptyDirectoriesCount: Int = 0,
+    val apkBytes: Long = 0L,
+    val archiveBytes: Long = 0L,
+    val documentsBytes: Long = 0L,
+    val residualBytes: Long = 0L,
+    val audioBytes: Long = 0L,
+    val audioCount: Int = 0,
+    val inaccessibleLocations: List<InaccessibleLocationInfo> = emptyList(),
+    val wasCancelled: Boolean = false,
+    val scanLimitReached: Boolean = false,
+    val directoriesInspected: Int = 0,
+    val directoriesSkipped: Int = 0,
+    val scanErrors: List<String> = emptyList()
+)
+
+data class StorageVolumeInfo(
+    val description: String,
+    val state: String,
+    val isPrimary: Boolean,
+    val isRemovable: Boolean,
+    val totalBytes: Long?,
+    val availableBytes: Long?
+)
+
+data class SystemStorageOverview(
+    val totalBytes: Long,
+    val usedBytes: Long,
+    val availableBytes: Long,
+    val ownCacheBytes: Long,
+    val volumes: List<StorageVolumeInfo>,
+    val readOnlyNote: String = "System partitions, Android/data, and Android/obb are read-only and never modified."
+)
+
+data class CleanupItemResult(
+    val uriString: String,
+    val name: String,
+    val sizeBytes: Long,
+    val deleted: Boolean,
+    val errorReason: String? = null
 )
 
 data class CleanupOutcome(
@@ -37,7 +134,8 @@ data class CleanupOutcome(
     val freedBytes: Long,
     val storageBeforeAvailableBytes: Long,
     val storageAfterAvailableBytes: Long,
-    val timestampMillis: Long
+    val timestampMillis: Long,
+    val itemResults: List<CleanupItemResult> = emptyList()
 )
 
 data class InstalledAppItem(
@@ -74,8 +172,15 @@ data class HistoryRecord(
     val recommendationsSnapshot: List<String>
 )
 
+enum class ThemeMode(val label: String) {
+    SYSTEM("System"),
+    LIGHT("Light"),
+    DARK("Dark")
+}
+
 data class UserSettings(
     val activeProfile: PerformanceProfile = PerformanceProfile.BALANCED,
+    val themeMode: ThemeMode = ThemeMode.SYSTEM,
     val lastScanTimestampMillis: Long? = null,
     val lastOptimizeTimestampMillis: Long? = null,
     val safTreeUriString: String? = null,

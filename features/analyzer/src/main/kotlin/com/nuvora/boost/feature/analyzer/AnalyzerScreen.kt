@@ -1,5 +1,7 @@
 package com.nuvora.boost.feature.analyzer
 
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -25,7 +27,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -38,7 +39,7 @@ import com.nuvora.boost.core.ui.components.SectionHeader
 import com.nuvora.boost.core.ui.components.StatusPill
 import com.nuvora.boost.core.ui.components.scoreColor
 import com.nuvora.boost.core.ui.icons.NuvoraIcons
-import com.nuvora.boost.core.ui.theme.NuvoraColors
+import com.nuvora.boost.core.ui.theme.NuvoraTheme
 import com.nuvora.boost.domain.model.RecommendationActionType
 
 @Composable
@@ -53,10 +54,15 @@ fun AnalyzerScreen(
     onOpenBatterySaverSettings: () -> Unit
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val colors = NuvoraTheme.colors
 
-    Column(modifier = Modifier.fillMaxSize()) {
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(colors.background)
+    ) {
         NuvoraTopBar(
-            title = "Device Health Analyzer",
+            title = "Health Analyzer",
             subtitle = "Transparent 0–100 diagnostic breakdown",
             onBack = onBack
         )
@@ -64,7 +70,7 @@ fun AnalyzerScreen(
         val snap = state.snapshot
         if (state.isLoading || snap == null) {
             Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                CircularProgressIndicator(color = NuvoraColors.CyanAccent)
+                CircularProgressIndicator(color = colors.primaryAccent)
             }
             return@Column
         }
@@ -90,30 +96,30 @@ fun AnalyzerScreen(
                         Spacer(modifier = Modifier.width(14.dp))
                         Column(modifier = Modifier.weight(1f)) {
                             StatusPill(
-                                text = "Profile: ${state.activeProfile.displayName}",
-                                color = NuvoraColors.CyanAccent
+                                text = state.activeProfile.displayName,
+                                color = scoreColor(report.overallScore)
                             )
                             Spacer(modifier = Modifier.height(6.dp))
                             Text(
                                 text = "Diagnostic Usability Index",
                                 style = MaterialTheme.typography.titleMedium,
-                                color = NuvoraColors.TextPrimary
+                                color = colors.primaryText
                             )
                             Text(
-                                text = "Weighted from live RAM availability (30%), storage headroom (30%), thermal state (25%), and background workload margin (15%).",
+                                text = "Weighted from live RAM (30%), storage (30%), thermal state (25%), and background margin (15%).",
                                 style = MaterialTheme.typography.bodySmall,
-                                color = NuvoraColors.TextSecondary
+                                color = colors.secondaryText
                             )
                             Spacer(modifier = Modifier.height(4.dp))
                             Text(
-                                text = "Disclaimer: Practical operating headroom indicator — not an official hardware benchmark.",
+                                text = "Practical headroom indicator — not a hardware benchmark.",
                                 style = MaterialTheme.typography.labelSmall,
-                                color = NuvoraColors.TextMuted
+                                color = colors.mutedText
                             )
                         }
                     }
 
-                    Spacer(modifier = Modifier.height(12.dp))
+                    Spacer(modifier = Modifier.height(14.dp))
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.spacedBy(10.dp)
@@ -122,8 +128,9 @@ fun AnalyzerScreen(
                             onClick = { viewModel.runAnalysis(recordToHistory = true) },
                             enabled = !state.isRunningScan && !state.isRunningOptimize,
                             modifier = Modifier.weight(1f),
-                            shape = RoundedCornerShape(12.dp),
-                            colors = ButtonDefaults.outlinedButtonColors(contentColor = NuvoraColors.CyanAccent)
+                            shape = RoundedCornerShape(14.dp),
+                            border = BorderStroke(1.dp, colors.divider),
+                            colors = ButtonDefaults.outlinedButtonColors(contentColor = colors.primaryText)
                         ) {
                             Icon(NuvoraIcons.Scan, contentDescription = null, modifier = Modifier.size(16.dp))
                             Spacer(modifier = Modifier.width(6.dp))
@@ -133,10 +140,10 @@ fun AnalyzerScreen(
                             onClick = viewModel::executeSafeOptimization,
                             enabled = !state.isRunningScan && !state.isRunningOptimize,
                             modifier = Modifier.weight(1f),
-                            shape = RoundedCornerShape(12.dp),
+                            shape = RoundedCornerShape(14.dp),
                             colors = ButtonDefaults.buttonColors(
-                                containerColor = NuvoraColors.CyanAccent,
-                                contentColor = Color(0xFF002029)
+                                containerColor = colors.primaryAccent,
+                                contentColor = colors.onPrimary
                             )
                         ) {
                             Icon(NuvoraIcons.Bolt, contentDescription = null, modifier = Modifier.size(16.dp))
@@ -153,7 +160,8 @@ fun AnalyzerScreen(
                         Text(
                             text = msg,
                             style = MaterialTheme.typography.labelMedium,
-                            color = NuvoraColors.HealthyGreen
+                            color = colors.success,
+                            fontWeight = FontWeight.Medium
                         )
                     }
                 }
@@ -193,7 +201,7 @@ fun AnalyzerScreen(
             }
 
             item(key = "rec_header") {
-                SectionHeader(title = "Explained Recommendations (${report.recommendations.size})")
+                SectionHeader(title = "Recommendations (${report.recommendations.size})")
             }
 
             items(items = report.recommendations, key = { it.id }) { rec ->
@@ -226,6 +234,7 @@ private fun ComponentScoreCard(
     score: Int,
     explanation: String
 ) {
+    val colors = NuvoraTheme.colors
     val color = scoreColor(score)
     NuvoraCard {
         Row(
@@ -236,17 +245,17 @@ private fun ComponentScoreCard(
             Text(
                 text = title,
                 style = MaterialTheme.typography.titleSmall,
-                color = NuvoraColors.TextPrimary
+                color = colors.primaryText
             )
             StatusPill(text = "$score / 100", color = color)
         }
-        Spacer(modifier = Modifier.height(8.dp))
+        Spacer(modifier = Modifier.height(10.dp))
         MetricProgressBar(progressPercent = score.toFloat(), color = color)
         Spacer(modifier = Modifier.height(8.dp))
         Text(
             text = explanation,
             style = MaterialTheme.typography.bodySmall,
-            color = NuvoraColors.TextSecondary
+            color = colors.secondaryText
         )
     }
 }

@@ -1,5 +1,7 @@
 package com.nuvora.boost.feature.battery
 
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -22,6 +24,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.nuvora.boost.core.ui.components.MetricProgressBar
@@ -30,7 +33,7 @@ import com.nuvora.boost.core.ui.components.NuvoraTopBar
 import com.nuvora.boost.core.ui.components.SectionHeader
 import com.nuvora.boost.core.ui.components.SparklineChart
 import com.nuvora.boost.core.ui.components.StatusPill
-import com.nuvora.boost.core.ui.theme.NuvoraColors
+import com.nuvora.boost.core.ui.theme.NuvoraTheme
 import com.nuvora.boost.core.util.Formatters
 import com.nuvora.boost.domain.model.BatteryHealthStatus
 import com.nuvora.boost.domain.model.ThermalCondition
@@ -42,15 +45,21 @@ fun BatteryScreen(
     onOpenBatterySaverSettings: () -> Unit
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val colors = NuvoraTheme.colors
+    val accentText = if (colors.isDark) colors.primaryAccent else colors.success
 
-    Column(modifier = Modifier.fillMaxSize()) {
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(colors.background)
+    ) {
         NuvoraTopBar(
             title = "Battery & Thermal",
             subtitle = "BatteryManager & PowerManager • On-demand only",
             onBack = onBack,
             trailing = {
                 TextButton(onClick = viewModel::refreshNow) {
-                    Text("Refresh", color = NuvoraColors.CyanAccent)
+                    Text("Refresh", color = accentText, fontWeight = FontWeight.SemiBold)
                 }
             }
         )
@@ -58,15 +67,15 @@ fun BatteryScreen(
         val bt = state.current
         if (state.isLoading || bt == null) {
             Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                CircularProgressIndicator(color = NuvoraColors.CyanAccent)
+                CircularProgressIndicator(color = colors.primaryAccent)
             }
             return@Column
         }
 
         val thermalColor = when {
-            state.isThermalWarningActive -> NuvoraColors.CriticalCoral
-            bt.thermalCondition == ThermalCondition.LIGHT -> NuvoraColors.CautionAmber
-            else -> NuvoraColors.HealthyGreen
+            state.isThermalWarningActive -> colors.danger
+            bt.thermalCondition == ThermalCondition.LIGHT -> colors.warning
+            else -> colors.success
         }
 
         LazyColumn(
@@ -85,18 +94,18 @@ fun BatteryScreen(
                             Text(
                                 text = "Thermal Warning Active",
                                 style = MaterialTheme.typography.titleMedium,
-                                color = NuvoraColors.CriticalCoral
+                                color = colors.danger
                             )
                             StatusPill(
                                 text = Formatters.formatTemperature(bt.temperatureCelsius),
-                                color = NuvoraColors.CriticalCoral
+                                color = colors.danger
                             )
                         }
                         Spacer(modifier = Modifier.height(6.dp))
                         Text(
                             text = "Device temperature exceeds your ${Formatters.formatTemperature(state.thermalAlertThresholdCelsius)} alert threshold or system thermal HAL reported '${bt.thermalCondition.label}'. Allow passive cooling to prevent CPU/GPU throttling and battery wear.",
                             style = MaterialTheme.typography.bodySmall,
-                            color = NuvoraColors.TextPrimary
+                            color = colors.primaryText
                         )
                     }
                 }
@@ -113,29 +122,29 @@ fun BatteryScreen(
                             Text(
                                 text = "Battery Charge & State",
                                 style = MaterialTheme.typography.titleMedium,
-                                color = NuvoraColors.TextPrimary
+                                color = colors.primaryText
                             )
                             Text(
                                 text = bt.chargingState.label,
                                 style = MaterialTheme.typography.bodySmall,
-                                color = NuvoraColors.TextSecondary
+                                color = colors.secondaryText
                             )
                         }
                         StatusPill(
                             text = "${bt.levelPercent}%",
                             color = if (bt.levelPercent <= 20 && !bt.isCharging) {
-                                NuvoraColors.CautionAmber
+                                colors.warning
                             } else {
-                                NuvoraColors.HealthyGreen
+                                colors.success
                             }
                         )
                     }
-                    Spacer(modifier = Modifier.height(10.dp))
+                    Spacer(modifier = Modifier.height(12.dp))
                     MetricProgressBar(
                         progressPercent = bt.levelPercent.toFloat(),
-                        color = if (bt.levelPercent <= 20) NuvoraColors.CautionAmber else NuvoraColors.HealthyGreen
+                        color = if (bt.levelPercent <= 20 && !bt.isCharging) colors.warning else colors.success
                     )
-                    Spacer(modifier = Modifier.height(12.dp))
+                    Spacer(modifier = Modifier.height(14.dp))
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.SpaceBetween
@@ -150,7 +159,7 @@ fun BatteryScreen(
                         )
                         BatteryStat(
                             label = "Voltage",
-                            value = bt.voltageMillivolts?.let { "${it} mV" } ?: "Not reported"
+                            value = bt.voltageMillivolts?.let { "$it mV" } ?: "Not reported"
                         )
                         BatteryStat(
                             label = "Battery Saver",
@@ -167,11 +176,11 @@ fun BatteryScreen(
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Column {
+                        Column(modifier = Modifier.weight(1f)) {
                             Text(
                                 text = "Thermal Condition",
                                 style = MaterialTheme.typography.titleSmall,
-                                color = NuvoraColors.TextPrimary
+                                color = colors.primaryText
                             )
                             Text(
                                 text = if (bt.isThermalApiSupported) {
@@ -180,12 +189,12 @@ fun BatteryScreen(
                                     "Derived from BatteryManager temperature sensor"
                                 },
                                 style = MaterialTheme.typography.labelSmall,
-                                color = NuvoraColors.TextMuted
+                                color = colors.secondaryText
                             )
                         }
                         StatusPill(text = bt.thermalCondition.label, color = thermalColor)
                     }
-                    Spacer(modifier = Modifier.height(10.dp))
+                    Spacer(modifier = Modifier.height(12.dp))
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.SpaceBetween
@@ -196,13 +205,13 @@ fun BatteryScreen(
                     }
 
                     if (state.temperatureHistoryCelsius.isNotEmpty()) {
-                        Spacer(modifier = Modifier.height(12.dp))
+                        Spacer(modifier = Modifier.height(14.dp))
                         Text(
                             text = "Session Temperature Trend (20°C – 50°C scale)",
                             style = MaterialTheme.typography.labelSmall,
-                            color = NuvoraColors.TextSecondary
+                            color = colors.secondaryText
                         )
-                        Spacer(modifier = Modifier.height(6.dp))
+                        Spacer(modifier = Modifier.height(8.dp))
                         SparklineChart(
                             points = state.temperatureHistoryCelsius,
                             minY = 20f,
@@ -222,13 +231,13 @@ fun BatteryScreen(
                     Text(
                         text = item.title,
                         style = MaterialTheme.typography.titleSmall,
-                        color = if (item.isWarning) NuvoraColors.CriticalCoral else NuvoraColors.TextPrimary
+                        color = if (item.isWarning) colors.danger else colors.primaryText
                     )
                     Spacer(modifier = Modifier.height(4.dp))
                     Text(
                         text = item.detail,
                         style = MaterialTheme.typography.bodySmall,
-                        color = NuvoraColors.TextSecondary
+                        color = colors.secondaryText
                     )
                 }
             }
@@ -237,8 +246,9 @@ fun BatteryScreen(
                 OutlinedButton(
                     onClick = onOpenBatterySaverSettings,
                     modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(12.dp),
-                    colors = ButtonDefaults.outlinedButtonColors(contentColor = NuvoraColors.CyanAccent)
+                    shape = RoundedCornerShape(14.dp),
+                    border = BorderStroke(1.dp, colors.divider),
+                    colors = ButtonDefaults.outlinedButtonColors(contentColor = colors.primaryText)
                 ) {
                     Text("Open Android Battery Saver Settings")
                 }
@@ -250,9 +260,10 @@ fun BatteryScreen(
 
 @Composable
 private fun BatteryStat(label: String, value: String) {
+    val colors = NuvoraTheme.colors
     Column {
-        Text(text = label, style = MaterialTheme.typography.labelSmall, color = NuvoraColors.TextMuted)
+        Text(text = label, style = MaterialTheme.typography.labelSmall, color = colors.secondaryText)
         Spacer(modifier = Modifier.height(2.dp))
-        Text(text = value, style = MaterialTheme.typography.titleSmall, color = NuvoraColors.TextPrimary)
+        Text(text = value, style = MaterialTheme.typography.titleSmall, color = colors.primaryText)
     }
 }

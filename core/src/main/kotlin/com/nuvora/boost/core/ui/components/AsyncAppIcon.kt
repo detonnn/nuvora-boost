@@ -27,7 +27,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.nuvora.boost.core.ui.icons.NuvoraIcons
-import com.nuvora.boost.core.ui.theme.NuvoraColors
+import com.nuvora.boost.core.ui.theme.NuvoraTheme
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -100,17 +100,18 @@ fun AsyncAppIcon(
                 .clip(RoundedCornerShape(10.dp))
         )
     } else {
+        val colors = NuvoraTheme.colors
         Box(
             modifier = Modifier
                 .size(size)
-                .clip(RoundedCornerShape(10.dp))
-                .background(NuvoraColors.SurfaceElevated),
+                .clip(RoundedCornerShape(12.dp))
+                .background(colors.primaryContainer),
             contentAlignment = Alignment.Center
         ) {
             Icon(
                 imageVector = NuvoraIcons.Apps,
                 contentDescription = contentDescription,
-                tint = NuvoraColors.CyanAccent,
+                tint = if (colors.isDark) colors.primaryAccent else colors.primaryText,
                 modifier = Modifier.size(size * 0.52f)
             )
         }

@@ -1,5 +1,7 @@
 package com.nuvora.boost.feature.gaming
 
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -28,7 +30,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -39,7 +40,7 @@ import com.nuvora.boost.core.ui.components.NuvoraTopBar
 import com.nuvora.boost.core.ui.components.SectionHeader
 import com.nuvora.boost.core.ui.components.StatusPill
 import com.nuvora.boost.core.ui.icons.NuvoraIcons
-import com.nuvora.boost.core.ui.theme.NuvoraColors
+import com.nuvora.boost.core.ui.theme.NuvoraTheme
 import com.nuvora.boost.core.util.Formatters
 import com.nuvora.boost.domain.model.PerformanceProfile
 
@@ -51,22 +52,28 @@ fun GamingScreen(
     onLaunchPackage: (String) -> Unit
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val colors = NuvoraTheme.colors
+    val accentText = if (colors.isDark) colors.primaryAccent else colors.success
 
-    Column(modifier = Modifier.fillMaxSize()) {
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(colors.background)
+    ) {
         NuvoraTopBar(
-            title = "Performance Profiles & Gaming",
+            title = "Gaming & Profiles",
             subtitle = "Safe pre-session readiness • No fake overclocking",
             onBack = onBack,
             trailing = {
                 TextButton(onClick = viewModel::refreshState) {
-                    Text("Recheck", color = NuvoraColors.CyanAccent)
+                    Text("Recheck", color = accentText, fontWeight = FontWeight.SemiBold)
                 }
             }
         )
 
         if (state.isLoading && state.snapshot == null) {
             Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                CircularProgressIndicator(color = NuvoraColors.CyanAccent)
+                CircularProgressIndicator(color = colors.primaryAccent)
             }
             return@Column
         }
@@ -93,9 +100,12 @@ fun GamingScreen(
                         RadioButton(
                             selected = selected,
                             onClick = { viewModel.selectProfile(profile) },
-                            colors = RadioButtonDefaults.colors(selectedColor = NuvoraColors.CyanAccent)
+                            colors = RadioButtonDefaults.colors(
+                                selectedColor = colors.primaryAccent,
+                                unselectedColor = colors.secondaryText
+                            )
                         )
-                        Spacer(modifier = Modifier.width(8.dp))
+                        Spacer(modifier = Modifier.width(6.dp))
                         Column(modifier = Modifier.weight(1f)) {
                             Row(
                                 modifier = Modifier.fillMaxWidth(),
@@ -105,18 +115,18 @@ fun GamingScreen(
                                 Text(
                                     text = profile.displayName,
                                     style = MaterialTheme.typography.titleSmall,
-                                    color = NuvoraColors.TextPrimary
+                                    color = colors.primaryText
                                 )
                                 StatusPill(
                                     text = profile.shortTag,
-                                    color = if (selected) NuvoraColors.CyanAccent else NuvoraColors.TextMuted
+                                    color = if (selected) colors.primaryAccent else colors.mutedText
                                 )
                             }
                             Spacer(modifier = Modifier.height(4.dp))
                             Text(
                                 text = profile.description,
                                 style = MaterialTheme.typography.bodySmall,
-                                color = NuvoraColors.TextSecondary
+                                color = colors.secondaryText
                             )
                         }
                     }
@@ -128,15 +138,15 @@ fun GamingScreen(
                     Text(
                         text = "Pre-Game Readiness Check (4 GB RAM / Helio G35)",
                         style = MaterialTheme.typography.titleMedium,
-                        color = NuvoraColors.TextPrimary
+                        color = colors.primaryText
                     )
                     Spacer(modifier = Modifier.height(4.dp))
                     Text(
-                        text = "Nuvora Boost never attempts privileged CPU/GPU clock overrides or thermal protection bypasses. Instead, verify physical memory, thermal headroom, and Do Not Disturb before launching your game — then close Nuvora Boost so 100% of resources stay with your game.",
+                        text = "Nuvora Boost never attempts privileged CPU/GPU clock overrides or thermal protection bypasses. Verify physical memory, thermal headroom, and Do Not Disturb before launching your game — then close Nuvora Boost so resources stay with your game.",
                         style = MaterialTheme.typography.bodySmall,
-                        color = NuvoraColors.TextSecondary
+                        color = colors.secondaryText
                     )
-                    Spacer(modifier = Modifier.height(10.dp))
+                    Spacer(modifier = Modifier.height(12.dp))
 
                     Row(
                         modifier = Modifier.fillMaxWidth(),
@@ -146,16 +156,16 @@ fun GamingScreen(
                             onClick = viewModel::activateGamingPrep,
                             enabled = !state.isPreparing,
                             modifier = Modifier.weight(1f),
-                            shape = RoundedCornerShape(12.dp),
+                            shape = RoundedCornerShape(14.dp),
                             colors = ButtonDefaults.buttonColors(
-                                containerColor = NuvoraColors.CyanAccent,
-                                contentColor = Color(0xFF002029)
+                                containerColor = colors.primaryAccent,
+                                contentColor = colors.onPrimary
                             )
                         ) {
                             Icon(NuvoraIcons.Gaming, contentDescription = null, modifier = Modifier.size(16.dp))
                             Spacer(modifier = Modifier.width(6.dp))
                             Text(
-                                text = if (state.isPreparing) "Preparing..." else "Apply Gaming Mode",
+                                text = if (state.isPreparing) "Preparing..." else "Apply Gaming",
                                 fontWeight = FontWeight.Bold
                             )
                         }
@@ -163,19 +173,21 @@ fun GamingScreen(
                         OutlinedButton(
                             onClick = onOpenDoNotDisturbSettings,
                             modifier = Modifier.weight(1f),
-                            shape = RoundedCornerShape(12.dp),
-                            colors = ButtonDefaults.outlinedButtonColors(contentColor = NuvoraColors.CyanAccent)
+                            shape = RoundedCornerShape(14.dp),
+                            border = BorderStroke(1.dp, colors.divider),
+                            colors = ButtonDefaults.outlinedButtonColors(contentColor = colors.primaryText)
                         ) {
                             Text("DND Settings")
                         }
                     }
 
                     state.statusMessage?.let { msg ->
-                        Spacer(modifier = Modifier.height(8.dp))
+                        Spacer(modifier = Modifier.height(10.dp))
                         Text(
                             text = msg,
                             style = MaterialTheme.typography.labelMedium,
-                            color = NuvoraColors.HealthyGreen
+                            color = colors.success,
+                            fontWeight = FontWeight.Medium
                         )
                     }
                 }
@@ -191,26 +203,26 @@ fun GamingScreen(
                         Text(
                             text = check.label,
                             style = MaterialTheme.typography.titleSmall,
-                            color = NuvoraColors.TextPrimary,
+                            color = colors.primaryText,
                             modifier = Modifier.weight(1f)
                         )
                         StatusPill(
                             text = if (check.passed) "Ready" else "Review",
-                            color = if (check.passed) NuvoraColors.HealthyGreen else NuvoraColors.CautionAmber
+                            color = if (check.passed) colors.success else colors.warning
                         )
                     }
                     Spacer(modifier = Modifier.height(4.dp))
                     Text(
                         text = check.detail,
                         style = MaterialTheme.typography.bodySmall,
-                        color = NuvoraColors.TextSecondary
+                        color = colors.secondaryText
                     )
                 }
             }
 
             if (state.launchableUserApps.isNotEmpty()) {
                 item(key = "quick_launch_header") {
-                    SectionHeader(title = "Quick Launch Installed Apps / Games")
+                    SectionHeader(title = "Quick Launch Apps & Games")
                 }
 
                 items(items = state.launchableUserApps, key = { it.packageName }) { app ->
@@ -219,26 +231,27 @@ fun GamingScreen(
                             modifier = Modifier.fillMaxWidth(),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            AsyncAppIcon(packageName = app.packageName, contentDescription = app.appName, size = 38.dp)
+                            AsyncAppIcon(packageName = app.packageName, contentDescription = app.appName, size = 40.dp)
                             Spacer(modifier = Modifier.width(12.dp))
                             Column(modifier = Modifier.weight(1f)) {
                                 Text(
                                     text = app.appName,
                                     style = MaterialTheme.typography.titleSmall,
-                                    color = NuvoraColors.TextPrimary,
+                                    color = colors.primaryText,
                                     maxLines = 1,
                                     overflow = TextOverflow.Ellipsis
                                 )
                                 Text(
                                     text = Formatters.formatBytes(app.totalAuthorizedSizeBytes ?: app.apkSizeBytes),
                                     style = MaterialTheme.typography.labelSmall,
-                                    color = NuvoraColors.TextMuted
+                                    color = colors.secondaryText
                                 )
                             }
                             Text(
                                 text = "Launch",
                                 style = MaterialTheme.typography.labelMedium,
-                                color = NuvoraColors.CyanAccent
+                                color = accentText,
+                                fontWeight = FontWeight.SemiBold
                             )
                         }
                     }

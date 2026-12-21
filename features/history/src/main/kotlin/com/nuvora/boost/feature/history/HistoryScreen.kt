@@ -1,5 +1,6 @@
 package com.nuvora.boost.feature.history
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -32,7 +33,7 @@ import com.nuvora.boost.core.ui.components.NuvoraTopBar
 import com.nuvora.boost.core.ui.components.StatusPill
 import com.nuvora.boost.core.ui.components.scoreColor
 import com.nuvora.boost.core.ui.icons.NuvoraIcons
-import com.nuvora.boost.core.ui.theme.NuvoraColors
+import com.nuvora.boost.core.ui.theme.NuvoraTheme
 import com.nuvora.boost.core.util.Formatters
 import com.nuvora.boost.domain.model.HistoryRecord
 
@@ -42,34 +43,39 @@ fun HistoryScreen(
     onBack: () -> Unit
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val colors = NuvoraTheme.colors
 
     if (state.showClearConfirmation) {
         AlertDialog(
             onDismissRequest = viewModel::cancelClearAll,
-            containerColor = NuvoraColors.SurfaceNavy,
-            titleContentColor = NuvoraColors.TextPrimary,
-            textContentColor = NuvoraColors.TextSecondary,
+            containerColor = colors.surface,
+            titleContentColor = colors.primaryText,
+            textContentColor = colors.secondaryText,
             title = { Text("Delete All Diagnostic History?") },
             text = {
                 Text("This permanently deletes all local scan logs, cleanup records, and recommendation snapshots stored on this device.")
             },
             confirmButton = {
                 TextButton(onClick = viewModel::confirmClearAll) {
-                    Text("Delete All", color = NuvoraColors.CriticalCoral)
+                    Text("Delete All", color = colors.danger)
                 }
             },
             dismissButton = {
                 TextButton(onClick = viewModel::cancelClearAll) {
-                    Text("Cancel", color = NuvoraColors.TextSecondary)
+                    Text("Cancel", color = colors.secondaryText)
                 }
             }
         )
     }
 
-    Column(modifier = Modifier.fillMaxSize()) {
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(colors.background)
+    ) {
         NuvoraTopBar(
-            title = "Diagnostic & Cleanup History",
-            subtitle = "100% stored locally via Room SQLite",
+            title = "History",
+            subtitle = "Stored locally via Room SQLite",
             onBack = onBack,
             trailing = {
                 if (state.records.isNotEmpty()) {
@@ -77,7 +83,7 @@ fun HistoryScreen(
                         Icon(
                             imageVector = NuvoraIcons.Delete,
                             contentDescription = "Clear History",
-                            tint = NuvoraColors.CriticalCoral
+                            tint = colors.danger
                         )
                     }
                 }
@@ -100,17 +106,18 @@ fun HistoryScreen(
                             Text(
                                 text = "Cumulative Reclaimed Storage",
                                 style = MaterialTheme.typography.labelMedium,
-                                color = NuvoraColors.TextSecondary
+                                color = colors.secondaryText
                             )
+                            Spacer(modifier = Modifier.height(2.dp))
                             Text(
                                 text = Formatters.formatBytes(state.totalReclaimedBytes),
                                 style = MaterialTheme.typography.titleLarge,
-                                color = NuvoraColors.HealthyGreen
+                                color = colors.success
                             )
                         }
                         StatusPill(
                             text = "${state.records.size} Entries",
-                            color = NuvoraColors.CyanAccent
+                            color = colors.primaryAccent
                         )
                     }
                 }
@@ -124,13 +131,21 @@ fun HistoryScreen(
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     HistoryFilter.entries.forEach { filter ->
+                        val selected = state.activeFilter == filter
                         FilterChip(
-                            selected = state.activeFilter == filter,
+                            selected = selected,
                             onClick = { viewModel.setFilter(filter) },
                             label = { Text(filter.label) },
                             colors = FilterChipDefaults.filterChipColors(
-                                selectedContainerColor = NuvoraColors.CyanMuted,
-                                selectedLabelColor = NuvoraColors.CyanAccent
+                                selectedContainerColor = colors.primaryContainer,
+                                selectedLabelColor = if (colors.isDark) colors.primaryAccent else colors.primaryText,
+                                labelColor = colors.secondaryText
+                            ),
+                            border = FilterChipDefaults.filterChipBorder(
+                                enabled = true,
+                                selected = selected,
+                                borderColor = colors.divider,
+                                selectedBorderColor = colors.primaryAccent
                             )
                         )
                     }
@@ -141,9 +156,9 @@ fun HistoryScreen(
                 item(key = "empty_history") {
                     NuvoraCard {
                         Text(
-                            text = "No diagnostic or cleanup records found yet. Run 'Scan Device' on the Dashboard or perform a confirmed storage cleanup to log local history.",
+                            text = "No diagnostic or cleanup records found yet. Run 'Scan' on the Dashboard or perform a confirmed storage cleanup to log local history.",
                             style = MaterialTheme.typography.bodySmall,
-                            color = NuvoraColors.TextSecondary
+                            color = colors.secondaryText
                         )
                     }
                 }
@@ -171,6 +186,7 @@ private fun HistoryRecordCard(
     record: HistoryRecord,
     onDelete: () -> Unit
 ) {
+    val colors = NuvoraTheme.colors
     NuvoraCard {
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -179,7 +195,7 @@ private fun HistoryRecordCard(
         ) {
             StatusPill(
                 text = record.eventType.label,
-                color = NuvoraColors.CyanAccent
+                color = colors.primaryAccent
             )
             Row(verticalAlignment = Alignment.CenterVertically) {
                 StatusPill(
@@ -193,25 +209,26 @@ private fun HistoryRecordCard(
                     Icon(
                         imageVector = NuvoraIcons.Delete,
                         contentDescription = "Delete record",
-                        tint = NuvoraColors.TextMuted,
+                        tint = colors.mutedText,
                         modifier = Modifier.size(16.dp)
                     )
                 }
             }
         }
 
+        Spacer(modifier = Modifier.height(4.dp))
         Text(
             text = Formatters.formatTimestamp(record.timestampMillis),
             style = MaterialTheme.typography.labelSmall,
-            color = NuvoraColors.TextMuted
+            color = colors.mutedText
         )
         Spacer(modifier = Modifier.height(6.dp))
         Text(
             text = record.summary,
             style = MaterialTheme.typography.bodySmall,
-            color = NuvoraColors.TextPrimary
+            color = colors.primaryText
         )
-        Spacer(modifier = Modifier.height(8.dp))
+        Spacer(modifier = Modifier.height(10.dp))
 
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -220,7 +237,7 @@ private fun HistoryRecordCard(
             HistoryMetric("Free RAM", Formatters.formatBytes(record.availableRamBytes))
             HistoryMetric("Free Storage", Formatters.formatBytes(record.availableStorageBytes))
             HistoryMetric(
-                label = "Storage Delta",
+                label = "Delta",
                 value = Formatters.formatSignedBytes(record.storageDeltaBytes)
             )
             HistoryMetric("Temp", Formatters.formatTemperature(record.batteryTempCelsius))
@@ -229,9 +246,9 @@ private fun HistoryRecordCard(
         if (record.recommendationsSnapshot.isNotEmpty()) {
             Spacer(modifier = Modifier.height(8.dp))
             Text(
-                text = "Recommendations logged: " + record.recommendationsSnapshot.take(3).joinToString(" • "),
+                text = "Recommendations: " + record.recommendationsSnapshot.take(3).joinToString(" • "),
                 style = MaterialTheme.typography.labelSmall,
-                color = NuvoraColors.TextSecondary
+                color = colors.secondaryText
             )
         }
     }
@@ -239,8 +256,9 @@ private fun HistoryRecordCard(
 
 @Composable
 private fun HistoryMetric(label: String, value: String) {
+    val colors = NuvoraTheme.colors
     Column {
-        Text(text = label, style = MaterialTheme.typography.labelSmall, color = NuvoraColors.TextMuted)
-        Text(text = value, style = MaterialTheme.typography.labelMedium, color = NuvoraColors.TextPrimary)
+        Text(text = label, style = MaterialTheme.typography.labelSmall, color = colors.secondaryText)
+        Text(text = value, style = MaterialTheme.typography.labelMedium, color = colors.primaryText)
     }
 }

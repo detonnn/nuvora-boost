@@ -1,5 +1,7 @@
 package com.nuvora.boost.feature.apps
 
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -37,7 +39,6 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -50,7 +51,7 @@ import com.nuvora.boost.core.ui.components.NuvoraCard
 import com.nuvora.boost.core.ui.components.NuvoraTopBar
 import com.nuvora.boost.core.ui.components.StatusPill
 import com.nuvora.boost.core.ui.icons.NuvoraIcons
-import com.nuvora.boost.core.ui.theme.NuvoraColors
+import com.nuvora.boost.core.ui.theme.NuvoraTheme
 import com.nuvora.boost.core.util.Formatters
 import com.nuvora.boost.domain.model.CacheCleanCategory
 import com.nuvora.boost.domain.model.InstalledAppItem
@@ -66,8 +67,9 @@ fun AppsScreen(
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val lifecycleOwner = LocalLifecycleOwner.current
+    val colors = NuvoraTheme.colors
+    val accentText = if (colors.isDark) colors.primaryAccent else colors.success
 
-    // Respects profile cache TTL on resume so returning doesn't blindly re-query 230+ apps
     DisposableEffect(lifecycleOwner) {
         val observer = LifecycleEventObserver { _, event ->
             if (event == Lifecycle.Event.ON_RESUME) {
@@ -100,14 +102,18 @@ fun AppsScreen(
         return
     }
 
-    Column(modifier = Modifier.fillMaxSize()) {
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(colors.background)
+    ) {
         NuvoraTopBar(
             title = "App Manager",
             subtitle = "${state.filteredApps.size} visible apps • ${state.activeProfile.displayName}",
             onBack = onBack,
             trailing = {
                 TextButton(onClick = { viewModel.reloadApps(forceRefresh = true) }) {
-                    Text("Refresh", color = NuvoraColors.CyanAccent)
+                    Text("Refresh", color = accentText, fontWeight = FontWeight.SemiBold)
                 }
             }
         )
@@ -116,19 +122,21 @@ fun AppsScreen(
             OutlinedTextField(
                 value = state.searchQuery,
                 onValueChange = viewModel::onSearchQueryChange,
-                placeholder = { Text("Search app or package name...", color = NuvoraColors.TextMuted) },
+                placeholder = { Text("Search app or package name...", color = colors.mutedText) },
                 singleLine = true,
-                shape = RoundedCornerShape(12.dp),
+                shape = RoundedCornerShape(16.dp),
                 modifier = Modifier.fillMaxWidth(),
                 colors = OutlinedTextFieldDefaults.colors(
-                    focusedBorderColor = NuvoraColors.CyanAccent,
-                    unfocusedBorderColor = NuvoraColors.CardBorder,
-                    focusedTextColor = NuvoraColors.TextPrimary,
-                    unfocusedTextColor = NuvoraColors.TextPrimary
+                    focusedContainerColor = colors.surface,
+                    unfocusedContainerColor = colors.surface,
+                    focusedBorderColor = colors.primaryAccent,
+                    unfocusedBorderColor = colors.divider,
+                    focusedTextColor = colors.primaryText,
+                    unfocusedTextColor = colors.primaryText
                 )
             )
 
-            Spacer(modifier = Modifier.height(8.dp))
+            Spacer(modifier = Modifier.height(10.dp))
 
             Row(
                 modifier = Modifier
@@ -137,13 +145,21 @@ fun AppsScreen(
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 AppSortOrder.entries.forEach { sort ->
+                    val selected = state.sortOrder == sort
                     FilterChip(
-                        selected = state.sortOrder == sort,
+                        selected = selected,
                         onClick = { viewModel.setSortOrder(sort) },
                         label = { Text(sort.label) },
                         colors = FilterChipDefaults.filterChipColors(
-                            selectedContainerColor = NuvoraColors.CyanMuted,
-                            selectedLabelColor = NuvoraColors.CyanAccent
+                            selectedContainerColor = colors.primaryContainer,
+                            selectedLabelColor = if (colors.isDark) colors.primaryAccent else colors.primaryText,
+                            labelColor = colors.secondaryText
+                        ),
+                        border = FilterChipDefaults.filterChipBorder(
+                            enabled = true,
+                            selected = selected,
+                            borderColor = colors.divider,
+                            selectedBorderColor = colors.primaryAccent
                         )
                     )
                 }
@@ -152,8 +168,15 @@ fun AppsScreen(
                     onClick = viewModel::toggleIncludeSystemApps,
                     label = { Text("System Apps") },
                     colors = FilterChipDefaults.filterChipColors(
-                        selectedContainerColor = NuvoraColors.CyanMuted,
-                        selectedLabelColor = NuvoraColors.CyanAccent
+                        selectedContainerColor = colors.primaryContainer,
+                        selectedLabelColor = if (colors.isDark) colors.primaryAccent else colors.primaryText,
+                        labelColor = colors.secondaryText
+                    ),
+                    border = FilterChipDefaults.filterChipBorder(
+                        enabled = true,
+                        selected = state.includeSystemApps,
+                        borderColor = colors.divider,
+                        selectedBorderColor = colors.primaryAccent
                     )
                 )
             }
@@ -161,17 +184,16 @@ fun AppsScreen(
 
         if (state.isLoading && state.allApps.isEmpty()) {
             Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                CircularProgressIndicator(color = NuvoraColors.CyanAccent)
+                CircularProgressIndicator(color = colors.primaryAccent)
             }
             return@Column
         }
 
         LazyColumn(
             modifier = Modifier.fillMaxSize(),
-            contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
+            contentPadding = PaddingValues(horizontal = 16.dp, vertical = 10.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
-            // Prominent Quick Clean section linking direct own-cache clean, guided app cache, and Storage Cleaner
             item(key = "quick_clean_card") {
                 val estimated = state.ownCacheBytes +
                     if (state.selectedCachePackages.isNotEmpty()) {
@@ -189,7 +211,7 @@ fun AppsScreen(
                             Text(
                                 text = "Quick Clean",
                                 style = MaterialTheme.typography.titleMedium,
-                                color = NuvoraColors.TextPrimary
+                                color = colors.primaryText
                             )
                             Text(
                                 text = "Own cache: ${Formatters.formatBytes(state.ownCacheBytes)} • " +
@@ -199,21 +221,21 @@ fun AppsScreen(
                                         "Grant Usage Access to estimate app caches"
                                     },
                                 style = MaterialTheme.typography.bodySmall,
-                                color = NuvoraColors.TextSecondary
+                                color = colors.secondaryText
                             )
                         }
                         StatusPill(
                             text = Formatters.formatBytes(estimated),
-                            color = NuvoraColors.SecondaryTeal
+                            color = colors.primaryAccent
                         )
                     }
                     Spacer(modifier = Modifier.height(6.dp))
                     Text(
-                        text = "Honest scope: Ordinary Android apps cannot directly wipe other apps' private caches (and Nuvora Boost refuses broad MANAGE_EXTERNAL_STORAGE). Direct cleanup covers Nuvora Boost's own cache; third-party caches open safely in Android App Info.",
+                        text = "Honest scope: Direct cleanup covers Nuvora Boost's own cache; third-party caches open safely in Android App Info.",
                         style = MaterialTheme.typography.labelSmall,
-                        color = NuvoraColors.TextMuted
+                        color = colors.mutedText
                     )
-                    Spacer(modifier = Modifier.height(10.dp))
+                    Spacer(modifier = Modifier.height(12.dp))
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.spacedBy(10.dp)
@@ -221,22 +243,23 @@ fun AppsScreen(
                         Button(
                             onClick = viewModel::openQuickCleanReview,
                             modifier = Modifier.weight(1f),
-                            shape = RoundedCornerShape(10.dp),
+                            shape = RoundedCornerShape(14.dp),
                             colors = ButtonDefaults.buttonColors(
-                                containerColor = NuvoraColors.CyanAccent,
-                                contentColor = Color(0xFF002029)
+                                containerColor = colors.primaryAccent,
+                                contentColor = colors.onPrimary
                             )
                         ) {
                             Icon(NuvoraIcons.Bolt, contentDescription = null, modifier = Modifier.size(16.dp))
                             Spacer(modifier = Modifier.width(6.dp))
-                            Text("Review Quick Clean", fontWeight = FontWeight.Bold)
+                            Text("Review Clean", fontWeight = FontWeight.Bold)
                         }
                         OutlinedButton(
                             onClick = onNavigateToStorage,
-                            shape = RoundedCornerShape(10.dp),
-                            colors = ButtonDefaults.outlinedButtonColors(contentColor = NuvoraColors.SecondaryTeal)
+                            shape = RoundedCornerShape(14.dp),
+                            border = BorderStroke(1.dp, colors.divider),
+                            colors = ButtonDefaults.outlinedButtonColors(contentColor = colors.primaryText)
                         ) {
-                            Text("Storage Cleaner")
+                            Text("Storage")
                         }
                     }
                 }
@@ -248,15 +271,15 @@ fun AppsScreen(
                         Text(
                             text = "Last Quick Clean Summary",
                             style = MaterialTheme.typography.titleSmall,
-                            color = NuvoraColors.HealthyGreen
+                            color = colors.success
                         )
                         Spacer(modifier = Modifier.height(4.dp))
                         Text(
                             text = res.summaryNote,
                             style = MaterialTheme.typography.bodySmall,
-                            color = NuvoraColors.TextSecondary
+                            color = colors.secondaryText
                         )
-                        Spacer(modifier = Modifier.height(6.dp))
+                        Spacer(modifier = Modifier.height(8.dp))
                         Row(
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.SpaceBetween
@@ -282,11 +305,11 @@ fun AppsScreen(
                             Text(
                                 text = notice,
                                 style = MaterialTheme.typography.bodySmall,
-                                color = NuvoraColors.CyanAccent,
+                                color = colors.primaryText,
                                 modifier = Modifier.weight(1f)
                             )
                             TextButton(onClick = viewModel::dismissNotice) {
-                                Text("OK", color = NuvoraColors.TextSecondary)
+                                Text("OK", color = accentText)
                             }
                         }
                     }
@@ -297,23 +320,24 @@ fun AppsScreen(
                 item(key = "usage_permission_card") {
                     NuvoraCard {
                         Text(
-                            text = "Optional: Authorize Usage & Cache Size Stats",
+                            text = "Optional: Authorize Usage & Cache Stats",
                             style = MaterialTheme.typography.titleSmall,
-                            color = NuvoraColors.CyanAccent
+                            color = colors.primaryText
                         )
                         Spacer(modifier = Modifier.height(4.dp))
                         Text(
                             text = "Without Usage Access, Nuvora Boost shows accessible APK sizes only. Granting Usage Access unlocks app+data+cache sizes and 7-day usage stats.",
                             style = MaterialTheme.typography.bodySmall,
-                            color = NuvoraColors.TextSecondary
+                            color = colors.secondaryText
                         )
-                        Spacer(modifier = Modifier.height(8.dp))
+                        Spacer(modifier = Modifier.height(10.dp))
                         OutlinedButton(
                             onClick = onOpenUsageAccessSettings,
-                            shape = RoundedCornerShape(10.dp),
-                            colors = ButtonDefaults.outlinedButtonColors(contentColor = NuvoraColors.CyanAccent)
+                            shape = RoundedCornerShape(12.dp),
+                            border = BorderStroke(1.dp, colors.divider),
+                            colors = ButtonDefaults.outlinedButtonColors(contentColor = colors.primaryText)
                         ) {
-                            Text("Grant Usage Access in Android Settings")
+                            Text("Grant Usage Access")
                         }
                     }
                 }
@@ -322,7 +346,7 @@ fun AppsScreen(
             state.errorMessage?.let { err ->
                 item(key = "error") {
                     NuvoraCard {
-                        Text(text = err, style = MaterialTheme.typography.bodySmall, color = NuvoraColors.CautionAmber)
+                        Text(text = err, style = MaterialTheme.typography.bodySmall, color = colors.warning)
                     }
                 }
             }
@@ -354,10 +378,12 @@ private fun AppListRow(
     onOpenSettings: () -> Unit,
     onUninstall: () -> Unit
 ) {
+    val colors = NuvoraTheme.colors
+    val accentText = if (colors.isDark) colors.primaryAccent else colors.success
     val displaySize = app.totalAuthorizedSizeBytes ?: app.apkSizeBytes
     val sizePrefix = if (app.totalAuthorizedSizeBytes != null) "Total" else "APK"
 
-    NuvoraCard(highlighted = selectedForCache) {
+    NuvoraCard(highlighted = selectedForCache, padding = 14.dp) {
         Row(
             modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically
@@ -366,8 +392,9 @@ private fun AppListRow(
                 checked = selectedForCache,
                 onCheckedChange = { onToggleSelect() },
                 colors = CheckboxDefaults.colors(
-                    checkedColor = NuvoraColors.CyanAccent,
-                    checkmarkColor = Color(0xFF002029)
+                    checkedColor = colors.primaryAccent,
+                    checkmarkColor = colors.onPrimary,
+                    uncheckedColor = colors.secondaryText
                 )
             )
             AsyncAppIcon(
@@ -379,14 +406,14 @@ private fun AppListRow(
                 Text(
                     text = app.appName,
                     style = MaterialTheme.typography.titleSmall,
-                    color = NuvoraColors.TextPrimary,
+                    color = colors.primaryText,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
                 Text(
                     text = app.packageName,
                     style = MaterialTheme.typography.labelSmall,
-                    color = NuvoraColors.TextMuted,
+                    color = colors.mutedText,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
@@ -394,20 +421,20 @@ private fun AppListRow(
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     StatusPill(
                         text = "$sizePrefix: ${Formatters.formatBytes(displaySize)}",
-                        color = NuvoraColors.CyanAccent
+                        color = colors.primaryAccent
                     )
                     app.cacheSizeBytes?.let { cache ->
                         StatusPill(
                             text = "Cache: ${Formatters.formatBytes(cache)}",
                             color = if (cache > 10L * 1024L * 1024L) {
-                                NuvoraColors.CautionAmber
+                                colors.warning
                             } else {
-                                NuvoraColors.SecondaryTeal
+                                colors.success
                             }
                         )
                     }
                     if (app.isSystemApp) {
-                        StatusPill(text = "System", color = NuvoraColors.TextMuted)
+                        StatusPill(text = "System", color = colors.mutedText)
                     }
                 }
             }
@@ -427,24 +454,24 @@ private fun AppListRow(
             Text(
                 text = usedText,
                 style = MaterialTheme.typography.labelSmall,
-                color = NuvoraColors.TextSecondary
+                color = colors.secondaryText
             )
         }
 
-        Spacer(modifier = Modifier.height(4.dp))
+        Spacer(modifier = Modifier.height(2.dp))
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.End
         ) {
             TextButton(onClick = onClearCache) {
-                Text("Clear Cache", color = NuvoraColors.SecondaryTeal)
+                Text("Clear Cache", color = accentText)
             }
             TextButton(onClick = onOpenSettings) {
-                Text("App Info", color = NuvoraColors.CyanAccent)
+                Text("App Info", color = colors.primaryText)
             }
             if (!app.isSystemApp) {
                 TextButton(onClick = onUninstall) {
-                    Text("Uninstall", color = NuvoraColors.CriticalCoral)
+                    Text("Uninstall", color = colors.danger)
                 }
             }
         }
@@ -459,6 +486,8 @@ private fun QuickCleanReviewScreen(
     onExecute: () -> Unit,
     onOpenStorageCleaner: () -> Unit
 ) {
+    val colors = NuvoraTheme.colors
+    val accentText = if (colors.isDark) colors.primaryAccent else colors.success
     val hasDirect = CacheCleanCategory.OWN_APP_CACHE in state.selectedQuickCleanCategories
     val hasGuided = CacheCleanCategory.THIRD_PARTY_APP_CACHE in state.selectedQuickCleanCategories
     val guidedCount = if (state.selectedCachePackages.isNotEmpty()) {
@@ -467,7 +496,11 @@ private fun QuickCleanReviewScreen(
         state.appsWithCache.take(5).size
     }
 
-    Column(modifier = Modifier.fillMaxSize()) {
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(colors.background)
+    ) {
         NuvoraTopBar(
             title = "Review Quick Clean",
             subtitle = "Account data, logins, and personal files are never cleared",
@@ -484,13 +517,13 @@ private fun QuickCleanReviewScreen(
                     Text(
                         text = "Android Cache Security Boundaries",
                         style = MaterialTheme.typography.titleSmall,
-                        color = NuvoraColors.CyanAccent
+                        color = colors.primaryText
                     )
                     Spacer(modifier = Modifier.height(4.dp))
                     Text(
-                        text = "Nuvora Boost clears its own temporary cache directly. For other apps, Android requires either system privileges or MANAGE_EXTERNAL_STORAGE (for StorageManager.ACTION_CLEAR_APP_CACHE), which we do not request. Instead, Quick Clean guides you directly to Android's official App Info screen.",
+                        text = "Nuvora Boost clears its own temporary cache directly. For other apps, Android requires either system privileges or MANAGE_EXTERNAL_STORAGE, which we do not request. Quick Clean guides you directly to Android's official App Info screen.",
                         style = MaterialTheme.typography.bodySmall,
-                        color = NuvoraColors.TextSecondary
+                        color = colors.secondaryText
                     )
                 }
             }
@@ -503,8 +536,9 @@ private fun QuickCleanReviewScreen(
                             checked = checked,
                             onCheckedChange = { onToggleCategory(cat) },
                             colors = CheckboxDefaults.colors(
-                                checkedColor = NuvoraColors.CyanAccent,
-                                checkmarkColor = Color(0xFF002029)
+                                checkedColor = colors.primaryAccent,
+                                checkmarkColor = colors.onPrimary,
+                                uncheckedColor = colors.secondaryText
                             )
                         )
                         Column(modifier = Modifier.weight(1f)) {
@@ -516,18 +550,18 @@ private fun QuickCleanReviewScreen(
                                 Text(
                                     text = cat.label,
                                     style = MaterialTheme.typography.titleSmall,
-                                    color = NuvoraColors.TextPrimary
+                                    color = colors.primaryText
                                 )
                                 StatusPill(
                                     text = if (cat.canCleanDirectly) "Direct" else "Guided ($guidedCount)",
-                                    color = if (cat.canCleanDirectly) NuvoraColors.HealthyGreen else NuvoraColors.CautionAmber
+                                    color = if (cat.canCleanDirectly) colors.success else colors.warning
                                 )
                             }
                             Spacer(modifier = Modifier.height(4.dp))
                             Text(
                                 text = cat.description,
                                 style = MaterialTheme.typography.bodySmall,
-                                color = NuvoraColors.TextSecondary
+                                color = colors.secondaryText
                             )
                         }
                     }
@@ -539,19 +573,20 @@ private fun QuickCleanReviewScreen(
                     Text(
                         text = CacheCleanCategory.SAF_TEMPORARY_FILES.label,
                         style = MaterialTheme.typography.titleSmall,
-                        color = NuvoraColors.SecondaryTeal
+                        color = colors.primaryText
                     )
                     Spacer(modifier = Modifier.height(4.dp))
                     Text(
                         text = CacheCleanCategory.SAF_TEMPORARY_FILES.description,
                         style = MaterialTheme.typography.bodySmall,
-                        color = NuvoraColors.TextSecondary
+                        color = colors.secondaryText
                     )
                     Spacer(modifier = Modifier.height(6.dp))
                     Text(
                         text = "Open Smart Storage Cleaner →",
                         style = MaterialTheme.typography.labelMedium,
-                        color = NuvoraColors.CyanAccent
+                        color = accentText,
+                        fontWeight = FontWeight.SemiBold
                     )
                 }
             }
@@ -567,18 +602,19 @@ private fun QuickCleanReviewScreen(
                 onClick = onCancel,
                 enabled = !state.isCleaning,
                 modifier = Modifier.weight(1f),
-                shape = RoundedCornerShape(12.dp)
+                shape = RoundedCornerShape(14.dp),
+                border = BorderStroke(1.dp, colors.divider)
             ) {
-                Text("Cancel", color = NuvoraColors.TextPrimary)
+                Text("Cancel", color = colors.primaryText)
             }
             Button(
                 onClick = onExecute,
                 enabled = !state.isCleaning && (hasDirect || hasGuided),
                 modifier = Modifier.weight(1f),
-                shape = RoundedCornerShape(12.dp),
+                shape = RoundedCornerShape(14.dp),
                 colors = ButtonDefaults.buttonColors(
-                    containerColor = NuvoraColors.CyanAccent,
-                    contentColor = Color(0xFF002029)
+                    containerColor = colors.primaryAccent,
+                    contentColor = colors.onPrimary
                 )
             ) {
                 Text(
@@ -592,8 +628,9 @@ private fun QuickCleanReviewScreen(
 
 @Composable
 private fun MiniStat(label: String, value: String) {
+    val colors = NuvoraTheme.colors
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
-        Text(text = label, style = MaterialTheme.typography.labelSmall, color = NuvoraColors.TextMuted)
-        Text(text = value, style = MaterialTheme.typography.labelMedium, color = NuvoraColors.TextPrimary)
+        Text(text = label, style = MaterialTheme.typography.labelSmall, color = colors.secondaryText)
+        Text(text = value, style = MaterialTheme.typography.labelMedium, color = colors.primaryText)
     }
 }

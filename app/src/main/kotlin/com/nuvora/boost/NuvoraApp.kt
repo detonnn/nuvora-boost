@@ -3,6 +3,8 @@ package com.nuvora.boost
 import android.app.Application
 import com.nuvora.boost.core.ui.components.AppIconCache
 import com.nuvora.boost.core.util.DefaultDispatcherProvider
+import com.nuvora.boost.data.ai.GroqAiStorageAssistant
+import com.nuvora.boost.data.ai.SecureAiKeyStore
 import com.nuvora.boost.data.apps.AndroidAppManagerRepository
 import com.nuvora.boost.data.history.RoomHistoryRepository
 import com.nuvora.boost.data.monitor.AndroidBatteryRepository
@@ -11,6 +13,7 @@ import com.nuvora.boost.data.monitor.AndroidDeviceRepository
 import com.nuvora.boost.data.monitor.AndroidMemoryRepository
 import com.nuvora.boost.data.monitor.AndroidStorageRepository
 import com.nuvora.boost.data.monitor.AndroidThermalRepository
+import com.nuvora.boost.domain.ai.AiStorageAssistant
 import com.nuvora.boost.domain.repository.BatteryRepository
 import com.nuvora.boost.domain.repository.DeviceRepository
 import com.nuvora.boost.domain.repository.MemoryRepository
@@ -73,6 +76,17 @@ class AppContainer(application: Application) {
     val appManagerRepository: AppManagerRepository by lazy {
         AndroidAppManagerRepository(
             appContext = application.applicationContext,
+            dispatchers = dispatchers
+        )
+    }
+
+    val aiKeyStore: SecureAiKeyStore by lazy {
+        SecureAiKeyStore(application.applicationContext)
+    }
+
+    val aiStorageAssistant: AiStorageAssistant by lazy {
+        GroqAiStorageAssistant(
+            keyStore = aiKeyStore,
             dispatchers = dispatchers
         )
     }

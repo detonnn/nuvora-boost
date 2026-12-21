@@ -12,6 +12,7 @@ import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import com.nuvora.boost.domain.model.PerformanceProfile
+import com.nuvora.boost.domain.model.ThemeMode
 import com.nuvora.boost.domain.model.UserSettings
 import com.nuvora.boost.domain.repository.SettingsRepository
 import kotlinx.coroutines.flow.Flow
@@ -30,6 +31,7 @@ class PreferencesSettingsRepository(
 
     private object Keys {
         val ACTIVE_PROFILE = stringPreferencesKey("active_profile")
+        val THEME_MODE = stringPreferencesKey("theme_mode")
         val LAST_SCAN_TS = longPreferencesKey("last_scan_ts")
         val LAST_OPTIMIZE_TS = longPreferencesKey("last_optimize_ts")
         val SAF_TREE_URI = stringPreferencesKey("saf_tree_uri")
@@ -49,6 +51,12 @@ class PreferencesSettingsRepository(
     override suspend fun setActiveProfile(profile: PerformanceProfile) {
         appContext.nuvoraDataStore.edit { prefs ->
             prefs[Keys.ACTIVE_PROFILE] = profile.name
+        }
+    }
+
+    override suspend fun setThemeMode(mode: ThemeMode) {
+        appContext.nuvoraDataStore.edit { prefs ->
+            prefs[Keys.THEME_MODE] = mode.name
         }
     }
 
@@ -96,9 +104,13 @@ class PreferencesSettingsRepository(
         val profileName = prefs[Keys.ACTIVE_PROFILE]
         val profile = PerformanceProfile.entries.firstOrNull { it.name == profileName }
             ?: PerformanceProfile.BALANCED
+        val themeName = prefs[Keys.THEME_MODE]
+        val themeMode = ThemeMode.entries.firstOrNull { it.name == themeName }
+            ?: ThemeMode.SYSTEM
 
         return UserSettings(
             activeProfile = profile,
+            themeMode = themeMode,
             lastScanTimestampMillis = prefs[Keys.LAST_SCAN_TS],
             lastOptimizeTimestampMillis = prefs[Keys.LAST_OPTIMIZE_TS],
             safTreeUriString = prefs[Keys.SAF_TREE_URI],

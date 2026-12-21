@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.NuvoraBoost" parent="android:Theme.Material.NoActionBar">
+        <item name="android:statusBarColor">#101410</item>
+        <item name="android:navigationBarColor">#1A211B</item>
+        <item name="android:windowBackground">#101410</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowLightNavigationBar">false</item>
+    </style>
+
+    <style name="Theme.NuvoraBoost.Splash" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">#083520</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_nuvora_logo</item>
+        <item name="postSplashScreenTheme">@style/Theme.NuvoraBoost</item>
+    </style>
+</resources>

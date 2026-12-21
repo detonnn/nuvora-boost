@@ -1,12 +1,15 @@
 package com.nuvora.boost
 
+import android.app.Activity
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
 import android.provider.Settings
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
@@ -15,11 +18,16 @@ import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.unit.dp
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
+import androidx.core.view.WindowCompat
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.compose.NavHost
@@ -27,8 +35,9 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.nuvora.boost.core.ui.icons.NuvoraIcons
-import com.nuvora.boost.core.ui.theme.NuvoraColors
 import com.nuvora.boost.core.ui.theme.NuvoraTheme
+import com.nuvora.boost.domain.model.ThemeMode
+import com.nuvora.boost.domain.model.UserSettings
 import com.nuvora.boost.feature.analyzer.AnalyzerScreen
 import com.nuvora.boost.feature.analyzer.AnalyzerViewModel
 import com.nuvora.boost.feature.apps.AppsScreen
@@ -77,7 +86,30 @@ class MainActivity : ComponentActivity() {
         val container = (application as NuvoraApp).container
 
         setContent {
-            NuvoraTheme {
+            val settings by container.settingsRepository.settingsFlow
+                .collectAsStateWithLifecycle(initialValue = UserSettings())
+            val darkTheme = when (settings.themeMode) {
+                ThemeMode.LIGHT -> false
+                ThemeMode.DARK -> true
+                ThemeMode.SYSTEM -> isSystemInDarkTheme()
+            }
+
+            NuvoraTheme(darkTheme = darkTheme) {
+                val colors = NuvoraTheme.colors
+                val view = LocalView.current
+                if (!view.isInEditMode) {
+                    SideEffect {
+                        val window = (view.context as? Activity)?.window ?: return@SideEffect
+                        @Suppress("DEPRECATION")
+                        window.statusBarColor = colors.background.toArgb()
+                        @Suppress("DEPRECATION")
+                        window.navigationBarColor = colors.surface.toArgb()
+                        val controller = WindowCompat.getInsetsController(window, view)
+                        controller.isAppearanceLightStatusBars = !darkTheme
+                        controller.isAppearanceLightNavigationBars = !darkTheme
+                    }
+                }
+
                 NuvoraAppShell(
                     container = container,
                     onOpenBatterySaverSettings = {
@@ -85,6 +117,20 @@ class MainActivity : ComponentActivity() {
                     },
                     onOpenUsageAccessSettings = {
                         launchSafeIntent(Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS))
+                    },
+                    onOpenAllFilesAccessSettings = {
+                        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.R) {
+                            val appIntent = Intent(Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION).apply {
+                                data = Uri.fromParts("package", packageName, null)
+                            }
+                            runCatching { startActivity(appIntent) }.onFailure {
+                                launchSafeIntent(Intent(Settings.ACTION_MANAGE_ALL_FILES_ACCESS_PERMISSION))
+                            }
+                        } else {
+                            launchSafeIntent(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
+                                data = Uri.fromParts("package", packageName, null)
+                            })
+                        }
                     },
                     onOpenAppDetailsSettings = { pkg ->
                         val intent = Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
@@ -133,6 +179,7 @@ private fun NuvoraAppShell(
     container: AppContainer,
     onOpenBatterySaverSettings: () -> Unit,
     onOpenUsageAccessSettings: () -> Unit,
+    onOpenAllFilesAccessSettings: () -> Unit,
     onOpenAppDetailsSettings: (String) -> Unit,
     onRequestAppUninstall: (String) -> Unit,
     onOpenDoNotDisturbSettings: () -> Unit,
@@ -150,49 +197,53 @@ private fun NuvoraAppShell(
         BottomNavTab(NuvoraRoutes.APPS, "Apps", NuvoraIcons.Apps)
     )
 
+    val colors = NuvoraTheme.colors
     val showBottomBar = currentRoute != null && currentRoute != NuvoraRoutes.SPLASH
 
     Scaffold(
-        containerColor = NuvoraColors.DeepNavyBg,
+        containerColor = colors.background,
         bottomBar = {
             if (showBottomBar) {
-                NavigationBar(
-                    containerColor = NuvoraColors.SurfaceNavy,
-                    tonalElevation = 0.dp
-                ) {
-                    bottomTabs.forEach { tab ->
-                        val selected = currentRoute == tab.route
-                        NavigationBarItem(
-                            selected = selected,
-                            onClick = {
-                                navController.navigate(tab.route) {
-                                    popUpTo(navController.graph.findStartDestination().id) {
-                                        saveState = true
+                androidx.compose.foundation.layout.Column {
+                    HorizontalDivider(thickness = 1.dp, color = colors.divider)
+                    NavigationBar(
+                        containerColor = colors.surface,
+                        tonalElevation = 0.dp
+                    ) {
+                        bottomTabs.forEach { tab ->
+                            val selected = currentRoute == tab.route
+                            NavigationBarItem(
+                                selected = selected,
+                                onClick = {
+                                    navController.navigate(tab.route) {
+                                        popUpTo(navController.graph.findStartDestination().id) {
+                                            saveState = true
+                                        }
+                                        launchSingleTop = true
+                                        restoreState = true
                                     }
-                                    launchSingleTop = true
-                                    restoreState = true
-                                }
-                            },
-                            icon = {
-                                Icon(
-                                    imageVector = tab.icon,
-                                    contentDescription = tab.label
+                                },
+                                icon = {
+                                    Icon(
+                                        imageVector = tab.icon,
+                                        contentDescription = tab.label
+                                    )
+                                },
+                                label = {
+                                    Text(
+                                        text = tab.label,
+                                        style = MaterialTheme.typography.labelSmall
+                                    )
+                                },
+                                colors = NavigationBarItemDefaults.colors(
+                                    selectedIconColor = if (colors.isDark) colors.primaryAccent else colors.primaryText,
+                                    selectedTextColor = if (colors.isDark) colors.primaryAccent else colors.primaryText,
+                                    indicatorColor = colors.primaryContainer,
+                                    unselectedIconColor = colors.secondaryText,
+                                    unselectedTextColor = colors.secondaryText
                                 )
-                            },
-                            label = {
-                                Text(
-                                    text = tab.label,
-                                    style = MaterialTheme.typography.labelSmall
-                                )
-                            },
-                            colors = NavigationBarItemDefaults.colors(
-                                selectedIconColor = NuvoraColors.CyanAccent,
-                                selectedTextColor = NuvoraColors.CyanAccent,
-                                indicatorColor = NuvoraColors.CyanMuted,
-                                unselectedIconColor = NuvoraColors.TextMuted,
-                                unselectedTextColor = NuvoraColors.TextMuted
                             )
-                        )
+                        }
                     }
                 }
             }
@@ -255,12 +306,15 @@ private fun NuvoraAppShell(
                         monitorRepository = container.monitorRepository,
                         storageCleanerRepository = container.storageCleanerRepository,
                         settingsRepository = container.settingsRepository,
-                        historyRepository = container.historyRepository
+                        historyRepository = container.historyRepository,
+                        appManagerRepository = container.appManagerRepository,
+                        aiAssistant = container.aiStorageAssistant
                     )
                 )
                 StorageScreen(
                     viewModel = storageVm,
-                    onBack = { navController.popBackStack() }
+                    onBack = { navController.popBackStack() },
+                    onOpenAllFilesAccessSettings = onOpenAllFilesAccessSettings
                 )
             }
 

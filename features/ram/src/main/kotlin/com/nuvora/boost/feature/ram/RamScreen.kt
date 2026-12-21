@@ -1,5 +1,7 @@
 package com.nuvora.boost.feature.ram
 
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -26,6 +28,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.nuvora.boost.core.ui.components.MetricProgressBar
@@ -34,7 +37,7 @@ import com.nuvora.boost.core.ui.components.NuvoraTopBar
 import com.nuvora.boost.core.ui.components.SparklineChart
 import com.nuvora.boost.core.ui.components.StatusPill
 import com.nuvora.boost.core.ui.icons.NuvoraIcons
-import com.nuvora.boost.core.ui.theme.NuvoraColors
+import com.nuvora.boost.core.ui.theme.NuvoraTheme
 import com.nuvora.boost.core.util.Formatters
 
 @Composable
@@ -44,15 +47,21 @@ fun RamScreen(
     onNavigateToApps: () -> Unit
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val colors = NuvoraTheme.colors
+    val accentText = if (colors.isDark) colors.primaryAccent else colors.success
 
-    Column(modifier = Modifier.fillMaxSize()) {
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(colors.background)
+    ) {
         NuvoraTopBar(
-            title = "RAM Intelligence",
+            title = "RAM Monitor",
             subtitle = "ActivityManager.MemoryInfo • Live while open",
             onBack = onBack,
             trailing = {
                 TextButton(onClick = viewModel::refreshNow) {
-                    Text("Sample", color = NuvoraColors.CyanAccent)
+                    Text("Sample", color = accentText, fontWeight = FontWeight.SemiBold)
                 }
             }
         )
@@ -60,15 +69,15 @@ fun RamScreen(
         val ram = state.current
         if (state.isLoading || ram == null) {
             Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                CircularProgressIndicator(color = NuvoraColors.CyanAccent)
+                CircularProgressIndicator(color = colors.primaryAccent)
             }
             return@Column
         }
 
         val statusColor = when {
-            ram.isLowMemory -> NuvoraColors.CriticalCoral
-            ram.usagePercent >= state.activeProfile.ramWarningPercent -> NuvoraColors.CautionAmber
-            else -> NuvoraColors.HealthyGreen
+            ram.isLowMemory -> colors.danger
+            ram.usagePercent >= state.activeProfile.ramWarningPercent -> colors.warning
+            else -> colors.success
         }
 
         LazyColumn(
@@ -87,20 +96,23 @@ fun RamScreen(
                             Text(
                                 text = "Live sampling",
                                 style = MaterialTheme.typography.titleSmall,
-                                color = NuvoraColors.TextPrimary
+                                color = colors.primaryText
                             )
                             Text(
-                                text = "Off by default: one sample when this screen opens. Turn on to sample every ${state.activeProfile.monitoringIntervalMillis / 1000f}s while this screen is visible.",
+                                text = "Off by default: one sample when this screen opens. Turn on to sample every ${state.activeProfile.monitoringIntervalMillis / 1000f}s while visible.",
                                 style = MaterialTheme.typography.labelSmall,
-                                color = NuvoraColors.TextMuted
+                                color = colors.secondaryText
                             )
                         }
+                        Spacer(modifier = Modifier.width(12.dp))
                         Switch(
                             checked = state.liveSamplingEnabled,
                             onCheckedChange = viewModel::setLiveSampling,
                             colors = SwitchDefaults.colors(
-                                checkedThumbColor = NuvoraColors.CyanAccent,
-                                checkedTrackColor = NuvoraColors.CyanMuted
+                                checkedThumbColor = colors.surface,
+                                checkedTrackColor = colors.primaryAccent,
+                                uncheckedThumbColor = colors.secondaryText,
+                                uncheckedTrackColor = colors.trackBackground
                             )
                         )
                     }
@@ -118,12 +130,12 @@ fun RamScreen(
                             Text(
                                 text = "Physical Memory Usage",
                                 style = MaterialTheme.typography.titleMedium,
-                                color = NuvoraColors.TextPrimary
+                                color = colors.primaryText
                             )
                             Text(
                                 text = "${Formatters.formatBytes(ram.usedBytes)} of ${Formatters.formatBytes(ram.totalBytes)}",
                                 style = MaterialTheme.typography.bodySmall,
-                                color = NuvoraColors.TextSecondary
+                                color = colors.secondaryText
                             )
                         }
                         StatusPill(
@@ -132,12 +144,12 @@ fun RamScreen(
                         )
                     }
 
-                    Spacer(modifier = Modifier.height(12.dp))
+                    Spacer(modifier = Modifier.height(14.dp))
                     MetricProgressBar(
                         progressPercent = ram.usagePercent,
                         color = statusColor
                     )
-                    Spacer(modifier = Modifier.height(12.dp))
+                    Spacer(modifier = Modifier.height(14.dp))
 
                     Row(
                         modifier = Modifier.fillMaxWidth(),
@@ -161,14 +173,14 @@ fun RamScreen(
                         Text(
                             text = "Kernel Low-Memory Condition",
                             style = MaterialTheme.typography.titleSmall,
-                            color = NuvoraColors.TextPrimary
+                            color = colors.primaryText
                         )
                         StatusPill(
-                            text = if (ram.isLowMemory) "LOW MEMORY ACTIVE" else "Normal Headroom",
-                            color = if (ram.isLowMemory) NuvoraColors.CriticalCoral else NuvoraColors.HealthyGreen
+                            text = if (ram.isLowMemory) "Low Memory" else "Normal",
+                            color = if (ram.isLowMemory) colors.danger else colors.success
                         )
                     }
-                    Spacer(modifier = Modifier.height(10.dp))
+                    Spacer(modifier = Modifier.height(12.dp))
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.SpaceBetween
@@ -187,25 +199,26 @@ fun RamScreen(
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Column {
+                        Column(modifier = Modifier.weight(1f)) {
                             Text(
                                 text = "Active Session Memory History",
                                 style = MaterialTheme.typography.titleSmall,
-                                color = NuvoraColors.TextPrimary
+                                color = colors.primaryText
                             )
                             Text(
-                                text = if (state.liveSamplingEnabled) "${state.usageHistoryPercent.size} samples (every ${state.activeProfile.monitoringIntervalMillis / 1000f}s, stops when this screen closes)" else "${state.usageHistoryPercent.size} on-demand samples (live sampling off)",
+                                text = if (state.liveSamplingEnabled) "${state.usageHistoryPercent.size} samples (every ${state.activeProfile.monitoringIntervalMillis / 1000f}s)" else "${state.usageHistoryPercent.size} on-demand samples (live sampling off)",
                                 style = MaterialTheme.typography.labelSmall,
-                                color = NuvoraColors.TextMuted
+                                color = colors.secondaryText
                             )
                         }
                         Text(
                             text = "Peak ${Formatters.formatPercent(state.peakUsagePercent)}",
                             style = MaterialTheme.typography.labelMedium,
-                            color = NuvoraColors.CyanAccent
+                            color = accentText,
+                            fontWeight = FontWeight.SemiBold
                         )
                     }
-                    Spacer(modifier = Modifier.height(10.dp))
+                    Spacer(modifier = Modifier.height(12.dp))
                     SparklineChart(
                         points = state.usageHistoryPercent,
                         minY = 0f,
@@ -216,7 +229,7 @@ fun RamScreen(
                     Text(
                         text = "Session minimum available RAM: ${Formatters.formatBytes(state.minAvailableBytes)}",
                         style = MaterialTheme.typography.labelSmall,
-                        color = NuvoraColors.TextSecondary
+                        color = colors.secondaryText
                     )
                 }
             }
@@ -226,25 +239,26 @@ fun RamScreen(
                     Text(
                         text = "How Android 10+ Manages 4 GB RAM",
                         style = MaterialTheme.typography.titleSmall,
-                        color = NuvoraColors.TextPrimary
+                        color = colors.primaryText
                     )
                     Spacer(modifier = Modifier.height(6.dp))
                     Text(
                         text = "Android intentionally keeps recently opened apps cached in unused RAM for faster switching. Force-killing background processes in a loop wastes battery and CPU cycles when services immediately respawn. Also, Android restricts third-party apps from inspecting individual per-process memory RSS for privacy.",
                         style = MaterialTheme.typography.bodySmall,
-                        color = NuvoraColors.TextSecondary
+                        color = colors.secondaryText
                     )
                     Spacer(modifier = Modifier.height(10.dp))
                     Text(
                         text = "Practical step: If your Safe Buffer drops near 0 MB, uninstall or disable unused heavy apps in App Manager rather than running fake RAM boosters.",
                         style = MaterialTheme.typography.labelSmall,
-                        color = NuvoraColors.CyanAccent
+                        color = accentText
                     )
-                    Spacer(modifier = Modifier.height(10.dp))
+                    Spacer(modifier = Modifier.height(12.dp))
                     OutlinedButton(
                         onClick = onNavigateToApps,
-                        shape = RoundedCornerShape(10.dp),
-                        colors = ButtonDefaults.outlinedButtonColors(contentColor = NuvoraColors.CyanAccent)
+                        shape = RoundedCornerShape(12.dp),
+                        border = BorderStroke(1.dp, colors.divider),
+                        colors = ButtonDefaults.outlinedButtonColors(contentColor = colors.primaryText)
                     ) {
                         Icon(
                             imageVector = NuvoraIcons.Apps,
@@ -266,9 +280,10 @@ fun RamScreen(
 
 @Composable
 private fun RamStatItem(label: String, value: String) {
+    val colors = NuvoraTheme.colors
     Column {
-        Text(text = label, style = MaterialTheme.typography.labelSmall, color = NuvoraColors.TextMuted)
+        Text(text = label, style = MaterialTheme.typography.labelSmall, color = colors.secondaryText)
         Spacer(modifier = Modifier.height(2.dp))
-        Text(text = value, style = MaterialTheme.typography.titleSmall, color = NuvoraColors.TextPrimary)
+        Text(text = value, style = MaterialTheme.typography.titleSmall, color = colors.primaryText)
     }
 }

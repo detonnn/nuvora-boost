@@ -13,9 +13,35 @@ param(
 $ErrorActionPreference = "Stop"
 Write-Host "=== Nuvora Boost - Realme C15 On-Device Verification ===" -ForegroundColor Cyan
 
+if (-not (Test-Path -LiteralPath $ApkPath -PathType Leaf)) {
+    Write-Error "APK file not found: $ApkPath"
+    exit 1
+}
+
+if ($PackageName -ne "com.nuvora.boost") {
+    Write-Error "Unexpected package ID '$PackageName'. Expected 'com.nuvora.boost'."
+    exit 1
+}
+
+$aapt2 = Get-Command aapt2 -ErrorAction SilentlyContinue
+if (-not $aapt2 -and $env:ANDROID_HOME) {
+    $aapt2 = Get-ChildItem -Path "$env:ANDROID_HOME\build-tools" -Filter "aapt2.exe" -Recurse -ErrorAction SilentlyContinue | Sort-Object FullName -Descending | Select-Object -First 1
+}
+if ($aapt2) {
+    $aapt2Path = if ($aapt2.Source) { $aapt2.Source } else { $aapt2.FullName }
+    $badging = & $aapt2Path dump badging $ApkPath 2>&1 | Select-String -Pattern "^package: name='([^']+)'"
+    if (-not $badging -or $badging.Matches[0].Groups[1].Value -ne "com.nuvora.boost") {
+        Write-Error "APK package ID verification failed for '$ApkPath'. Expected 'com.nuvora.boost'."
+        exit 1
+    }
+    Write-Host "Verified APK package ID: com.nuvora.boost"
+} else {
+    Write-Warning "aapt2 not found; skipping offline APK package ID check."
+}
+
 $devices = & adb devices | Select-String -Pattern "\tdevice$"
 if (-not $devices) {
-    Write-Warning "No physical Android device connected via ADB. Enable USB Debugging on Realme C15 and re-run."
+    Write-Warning "No authorized physical Android device connected via ADB. Enable USB Debugging on Realme C15 and re-run."
     exit 1
 }
 
@@ -24,10 +50,8 @@ $sdk = (& adb shell getprop ro.build.version.sdk).Trim()
 $platform = (& adb shell getprop ro.board.platform).Trim()
 Write-Host "Connected Device: $model | API $sdk | Platform: $platform"
 
-if (Test-Path $ApkPath) {
-    Write-Host "Installing Release APK ($ApkPath)..."
-    & adb install -r $ApkPath
-}
+Write-Host "Installing APK ($ApkPath)..."
+& adb install -r $ApkPath
 
 Write-Host "`n[1/4] Measuring Cold Startup Time (Target: < 2000 ms)..."
 & adb shell am force-stop $PackageName

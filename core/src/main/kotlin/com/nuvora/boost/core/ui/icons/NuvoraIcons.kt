@@ -168,4 +168,76 @@ object NuvoraIcons {
             moveTo(3f, 6f); lineTo(9.5f, 6f); lineTo(11.5f, 8.5f); lineTo(21f, 8.5f); lineTo(21f, 19f); lineTo(3f, 19f); close()
         }
     }
+
+    val Smartphone: ImageVector by lazy {
+        strokedIcon("Smartphone") {
+            moveTo(7f, 3f); lineTo(17f, 3f); lineTo(17f, 21f); lineTo(7f, 21f); close()
+            moveTo(11.9f, 17.5f); lineTo(12.1f, 17.5f)
+        }
+    }
+
+    val Sun: ImageVector by lazy {
+        strokedIcon("Sun") {
+            moveTo(12f, 8f); lineTo(14.8f, 9.2f); lineTo(16f, 12f); lineTo(14.8f, 14.8f)
+            lineTo(12f, 16f); lineTo(9.2f, 14.8f); lineTo(8f, 12f); lineTo(9.2f, 9.2f); close()
+            moveTo(12f, 2.5f); lineTo(12f, 4.5f)
+            moveTo(12f, 19.5f); lineTo(12f, 21.5f)
+            moveTo(2.5f, 12f); lineTo(4.5f, 12f)
+            moveTo(19.5f, 12f); lineTo(21.5f, 12f)
+            moveTo(5.3f, 5.3f); lineTo(6.7f, 6.7f)
+            moveTo(17.3f, 17.3f); lineTo(18.7f, 18.7f)
+            moveTo(18.7f, 5.3f); lineTo(17.3f, 6.7f)
+            moveTo(6.7f, 17.3f); lineTo(5.3f, 18.7f)
+        }
+    }
+
+    val Moon: ImageVector by lazy {
+        strokedIcon("Moon") {
+            moveTo(19.5f, 14.5f)
+            curveTo(18.3f, 15.1f, 16.9f, 15.4f, 15.5f, 15.4f)
+            curveTo(10.8f, 15.4f, 7f, 11.6f, 7f, 6.9f)
+            curveTo(7f, 5.5f, 7.3f, 4.1f, 7.9f, 2.9f)
+            curveTo(4.8f, 4.4f, 2.8f, 7.6f, 2.8f, 11.3f)
+            curveTo(2.8f, 16.5f, 7f, 20.7f, 12.2f, 20.7f)
+            curveTo(15.9f, 20.7f, 19.1f, 18.6f, 20.6f, 15.5f)
+            close()
+        }
+    }
+
+    val Thermometer: ImageVector by lazy {
+        strokedIcon("Thermometer") {
+            moveTo(10f, 4f); lineTo(14f, 4f); lineTo(14f, 13.5f)
+            lineTo(15.8f, 15.5f); lineTo(15.5f, 18.5f); lineTo(12f, 20.5f)
+            lineTo(8.5f, 18.5f); lineTo(8.2f, 15.5f); lineTo(10f, 13.5f); close()
+            moveTo(12f, 9f); lineTo(12f, 16f)
+        }
+    }
+
+    val Pause: ImageVector by lazy {
+        strokedIcon("Pause") {
+            moveTo(9f, 5f); lineTo(9f, 19f)
+            moveTo(15f, 5f); lineTo(15f, 19f)
+        }
+    }
+
+    val Play: ImageVector by lazy {
+        strokedIcon("Play") {
+            moveTo(7f, 5f); lineTo(19f, 12f); lineTo(7f, 19f); close()
+        }
+    }
+
+    val Stop: ImageVector by lazy {
+        strokedIcon("Stop") {
+            moveTo(6f, 6f); lineTo(18f, 6f); lineTo(18f, 18f); lineTo(6f, 18f); close()
+        }
+    }
+
+    val Shield: ImageVector by lazy {
+        strokedIcon("Shield") {
+            moveTo(12f, 3f); lineTo(19f, 6f); lineTo(19f, 12f)
+            curveTo(19f, 16.2f, 16f, 19.6f, 12f, 21f)
+            curveTo(8f, 19.6f, 5f, 16.2f, 5f, 12f)
+            lineTo(5f, 6f); close()
+        }
+    }
 }

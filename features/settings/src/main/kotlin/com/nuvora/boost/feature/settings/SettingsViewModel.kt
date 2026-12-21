@@ -5,6 +5,7 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import com.nuvora.boost.domain.model.DeviceHardwareInfo
 import com.nuvora.boost.domain.model.PerformanceProfile
+import com.nuvora.boost.domain.model.ThemeMode
 import com.nuvora.boost.domain.model.UserSettings
 import com.nuvora.boost.domain.repository.DeviceMonitorRepository
 import com.nuvora.boost.domain.repository.HistoryRepository
@@ -50,6 +51,13 @@ class SettingsViewModel(
         viewModelScope.launch {
             settingsRepository.setActiveProfile(profile)
             noteFlow.value = "Default profile updated to ${profile.displayName}."
+        }
+    }
+
+    fun setThemeMode(mode: ThemeMode) {
+        viewModelScope.launch {
+            settingsRepository.setThemeMode(mode)
+            noteFlow.value = "Appearance updated to ${mode.label} theme."
         }
     }
 

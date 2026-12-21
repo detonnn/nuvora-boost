@@ -182,6 +182,15 @@ class DashboardViewModel(
         retryTrigger.value = retryTrigger.value + 1
     }
 
+    fun selectProfile(profile: PerformanceProfile) {
+        viewModelScope.launch {
+            settingsRepository.setActiveProfile(profile)
+            val refreshed = monitorRepository.captureSystemSnapshot(profile)
+            manualOverrideSnapshot.value = refreshed
+            bannerMessageFlow.value = "Switched to ${profile.displayName} profile."
+        }
+    }
+
     fun dismissBanner() {
         bannerMessageFlow.value = null
     }

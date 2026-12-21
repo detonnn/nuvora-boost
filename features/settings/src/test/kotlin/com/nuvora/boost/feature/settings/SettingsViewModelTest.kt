@@ -10,6 +10,7 @@ import com.nuvora.boost.domain.model.RamSnapshot
 import com.nuvora.boost.domain.model.SafeOptimizationResult
 import com.nuvora.boost.domain.model.StorageSnapshot
 import com.nuvora.boost.domain.model.SystemSnapshot
+import com.nuvora.boost.domain.model.ThemeMode
 import com.nuvora.boost.domain.model.ThermalCondition
 import com.nuvora.boost.domain.model.UserSettings
 import com.nuvora.boost.domain.repository.DeviceMonitorRepository
@@ -54,6 +55,9 @@ class SettingsViewModelTest {
             override suspend fun setActiveProfile(profile: PerformanceProfile) {
                 state.value = state.value.copy(activeProfile = profile)
             }
+            override suspend fun setThemeMode(mode: ThemeMode) {
+                state.value = state.value.copy(themeMode = mode)
+            }
             override suspend fun recordLastScanTimestamp(timestampMillis: Long) {}
             override suspend fun recordLastOptimizeTimestamp(timestampMillis: Long) {}
             override suspend fun setSafTreeUri(uriString: String?) {
@@ -94,12 +98,17 @@ class SettingsViewModelTest {
         val job = backgroundScope.launch(testDispatcher) { vm.uiState.collect {} }
 
         vm.setActiveProfile(PerformanceProfile.DAILY)
+        vm.setThemeMode(ThemeMode.DARK)
         vm.setLargeFileThresholdMb(100)
         vm.setThermalAlertCelsius(42f)
 
         assertEquals(PerformanceProfile.DAILY, vm.uiState.value.settings.activeProfile)
+        assertEquals(ThemeMode.DARK, vm.uiState.value.settings.themeMode)
         assertEquals(100, vm.uiState.value.settings.largeFileThresholdMb)
         assertEquals(42f, vm.uiState.value.settings.thermalAlertCelsius)
+
+        vm.setThemeMode(ThemeMode.LIGHT)
+        assertEquals(ThemeMode.LIGHT, vm.uiState.value.settings.themeMode)
 
         job.cancel()
     }

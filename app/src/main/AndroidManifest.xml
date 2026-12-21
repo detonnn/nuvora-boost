@@ -4,12 +4,30 @@
 
     <!--
       STRICT MINIMUM-PERMISSION POLICY (Nuvora Boost):
-      - NO android.permission.INTERNET (zero telemetry, zero remote servers, 100% local privacy).
-      - NO root, accessibility service, device admin, location, contacts, SMS, or broad file access.
+      - android.permission.INTERNET: Used SOLELY when the user explicitly opts in to the optional
+        Groq AI Storage Assistant and supplies their own API key or proxy endpoint. Zero telemetry,
+        zero background uploads, and zero photo/video/content transmission.
+      - NO root, accessibility service, device admin, location, contacts, or SMS.
+      - MANAGE_EXTERNAL_STORAGE: Optional user-initiated special permission (Android 11+ / API 30+)
+        for the core Full Shared-Storage Scanner & user-confirmed Safe Deep Cleaner. Users may
+        decline and use the SAF single-folder fallback instead. Never accesses Android/data,
+        Android/obb, other apps' private caches, or protected system directories.
+      - READ/WRITE_EXTERNAL_STORAGE (maxSdkVersion=29): Legacy fallback solely for Android 10
+        (API 29, e.g. stock Realme C15 firmware). Ignored on Android 11+.
       - PACKAGE_USAGE_STATS: Optional user-toggled App Ops permission, used solely to show
         last-used time and 7-day foreground duration in App Manager when explicitly authorized.
       - REQUEST_DELETE_PACKAGES: Triggers standard Android system uninstall confirmation dialog.
     -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission
+        android:name="android.permission.MANAGE_EXTERNAL_STORAGE"
+        tools:ignore="ScopedStorage" />
+    <uses-permission
+        android:name="android.permission.READ_EXTERNAL_STORAGE"
+        android:maxSdkVersion="29" />
+    <uses-permission
+        android:name="android.permission.WRITE_EXTERNAL_STORAGE"
+        android:maxSdkVersion="29" />
     <uses-permission
         android:name="android.permission.PACKAGE_USAGE_STATS"
         tools:ignore="ProtectedPermissions" />
