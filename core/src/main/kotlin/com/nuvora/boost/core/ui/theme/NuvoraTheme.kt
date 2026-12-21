@@ -1,5 +1,9 @@
 package com.nuvora.boost.core.ui.theme
 
+import android.content.Context
+import android.provider.Settings
+import androidx.compose.animation.core.Easing
+import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Typography
@@ -9,16 +13,56 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.ReadOnlyComposable
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
 /**
- * Semantic color tokens for Nuvora Boost Light and Dark themes.
- * Designed for soft contrast, clean readability, and zero heavy GPU overhead.
+ * Official Nuvora Boost brand constants derived from the Nuvora logo.
+ */
+object NuvoraBrand {
+    val ForestGreen = Color(0xFF003320)
+    val WarmIvory = Color(0xFFFDF9E6)
+    val Sage = Color(0xFFE8EBDD)
+    val LimeAccent = Color(0xFFA1D94A)
+}
+
+/**
+ * Centralized motion & shape tokens calibrated for smooth 60fps performance
+ * across entry-level and flagship Android devices.
+ */
+object NuvoraMotion {
+    const val STANDARD_MS = 280
+    const val GAUGE_MS = 650
+    const val BAR_MS = 500
+    const val SPLASH_MS = 420
+    const val PRESS_SCALE = 0.985f
+    val EasingCurve: Easing = FastOutSlowInEasing
+
+    fun isReduceMotionEnabled(context: Context): Boolean = runCatching {
+        Settings.Global.getFloat(
+            context.contentResolver,
+            Settings.Global.ANIMATOR_DURATION_SCALE,
+            1f
+        ) == 0f
+    }.getOrDefault(false)
+}
+
+object NuvoraShapes {
+    val CardCorner = 24.dp
+    val ButtonCorner = 16.dp
+    val PillCorner = 999.dp
+}
+
+/**
+ * Semantic color tokens for Nuvora Boost Light (Warm Ivory + Forest Green)
+ * and Dark (Deep Forest Night + Warm Ivory + Lime Accent) themes.
  */
 @Immutable
 data class NuvoraPalette(
@@ -37,54 +81,61 @@ data class NuvoraPalette(
     val trackBackground: Color,
     val success: Color,
     val warning: Color,
-    val danger: Color
+    val danger: Color,
+    val limeAccent: Color = NuvoraBrand.LimeAccent
 )
 
 val NuvoraLightPalette = NuvoraPalette(
     isDark = false,
-    background = Color(0xFFF5F6F3),
+    background = NuvoraBrand.WarmIvory,         // #FDF9E6
     surface = Color(0xFFFFFFFF),
-    elevatedSurface = Color(0xFFFFFFFF),
-    primaryAccent = Color(0xFF8BCF35),
-    secondaryAccent = Color(0xFFA7DC55),
-    primaryContainer = Color(0xFFEAF5D7),
-    onPrimary = Color(0xFF17211B),
-    primaryText = Color(0xFF17211B),
-    secondaryText = Color(0xFF788078),
-    mutedText = Color(0xFF8E968E),
-    divider = Color(0xFFE8ECE5),
-    trackBackground = Color(0xFFEBEEE8),
-    success = Color(0xFF26A269),
-    warning = Color(0xFFE5A72E),
-    danger = Color(0xFFE35D5D)
+    elevatedSurface = Color(0xFFF3F5EC),
+    primaryAccent = NuvoraBrand.ForestGreen,    // #003320
+    secondaryAccent = NuvoraBrand.LimeAccent,   // #A1D94A (controlled accent)
+    primaryContainer = NuvoraBrand.Sage,        // #E8EBDD
+    onPrimary = NuvoraBrand.WarmIvory,          // #FDF9E6
+    primaryText = NuvoraBrand.ForestGreen,      // #003320
+    secondaryText = Color(0xFF4A5D52),
+    mutedText = Color(0xFF6E7F74),
+    divider = Color(0xFFDCE2D3),
+    trackBackground = NuvoraBrand.Sage,
+    success = Color(0xFF1F8A5B),
+    warning = Color(0xFFD18F1B),
+    danger = Color(0xFFC94A4A)
 )
 
 val NuvoraDarkPalette = NuvoraPalette(
     isDark = true,
-    background = Color(0xFF101410),
-    surface = Color(0xFF1A211B),
-    elevatedSurface = Color(0xFF222B23),
-    primaryAccent = Color(0xFFA1D94A),
-    secondaryAccent = Color(0xFF83BB36),
-    primaryContainer = Color(0xFF26381D),
-    onPrimary = Color(0xFF101410),
-    primaryText = Color(0xFFF1F5EF),
-    secondaryText = Color(0xFFA2ADA0),
-    mutedText = Color(0xFF7E8A7D),
-    divider = Color(0xFF303A30),
-    trackBackground = Color(0xFF131814),
+    background = Color(0xFF071A12),             // Deep Forest Night
+    surface = Color(0xFF0E291E),                // Rich Forest Card
+    elevatedSurface = Color(0xFF143627),
+    primaryAccent = NuvoraBrand.LimeAccent,     // #A1D94A pops on deep forest
+    secondaryAccent = Color(0xFF84B838),
+    primaryContainer = Color(0xFF193D2D),
+    onPrimary = NuvoraBrand.ForestGreen,        // #003320
+    primaryText = NuvoraBrand.WarmIvory,        // #FDF9E6
+    secondaryText = Color(0xFFB6C6B9),
+    mutedText = Color(0xFF859989),
+    divider = Color(0xFF234736),
+    trackBackground = Color(0xFF0A2017),
     success = Color(0xFF42C77A),
     warning = Color(0xFFF0B84C),
     danger = Color(0xFFF07878)
 )
 
 val LocalNuvoraPalette = staticCompositionLocalOf { NuvoraLightPalette }
+val LocalReduceMotion = staticCompositionLocalOf { false }
 
 object NuvoraTheme {
     val colors: NuvoraPalette
         @Composable
         @ReadOnlyComposable
         get() = LocalNuvoraPalette.current
+
+    val reduceMotion: Boolean
+        @Composable
+        @ReadOnlyComposable
+        get() = LocalReduceMotion.current
 }
 
 private fun NuvoraPalette.toMaterialColorScheme() = if (isDark) {
@@ -107,7 +158,7 @@ private fun NuvoraPalette.toMaterialColorScheme() = if (isDark) {
         outline = divider,
         outlineVariant = divider,
         error = danger,
-        onError = Color(0xFF101410)
+        onError = NuvoraBrand.ForestGreen
     )
 } else {
     lightColorScheme(
@@ -116,8 +167,8 @@ private fun NuvoraPalette.toMaterialColorScheme() = if (isDark) {
         primaryContainer = primaryContainer,
         onPrimaryContainer = primaryText,
         secondary = secondaryAccent,
-        onSecondary = onPrimary,
-        secondaryContainer = trackBackground,
+        onSecondary = NuvoraBrand.ForestGreen,
+        secondaryContainer = elevatedSurface,
         onSecondaryContainer = primaryText,
         tertiary = success,
         background = background,
@@ -137,16 +188,16 @@ private val NuvoraTypography = Typography(
     headlineMedium = TextStyle(
         fontFamily = FontFamily.SansSerif,
         fontWeight = FontWeight.Bold,
-        fontSize = 26.sp,
-        lineHeight = 32.sp,
-        letterSpacing = (-0.4).sp
+        fontSize = 27.sp,
+        lineHeight = 33.sp,
+        letterSpacing = (-0.5).sp
     ),
     titleLarge = TextStyle(
         fontFamily = FontFamily.SansSerif,
         fontWeight = FontWeight.Bold,
-        fontSize = 20.sp,
-        lineHeight = 26.sp,
-        letterSpacing = (-0.2).sp
+        fontSize = 21.sp,
+        lineHeight = 27.sp,
+        letterSpacing = (-0.3).sp
     ),
     titleMedium = TextStyle(
         fontFamily = FontFamily.SansSerif,
@@ -191,8 +242,13 @@ fun NuvoraTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
     content: @Composable () -> Unit
 ) {
+    val context = LocalContext.current
+    val reduceMotion = remember(context) { NuvoraMotion.isReduceMotionEnabled(context) }
     val palette = if (darkTheme) NuvoraDarkPalette else NuvoraLightPalette
-    CompositionLocalProvider(LocalNuvoraPalette provides palette) {
+    CompositionLocalProvider(
+        LocalNuvoraPalette provides palette,
+        LocalReduceMotion provides reduceMotion
+    ) {
         MaterialTheme(
             colorScheme = palette.toMaterialColorScheme(),
             typography = NuvoraTypography,

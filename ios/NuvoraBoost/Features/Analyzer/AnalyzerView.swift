@@ -11,17 +11,19 @@ struct AnalyzerView: View {
                 if let s = snapshot {
                     let score = computeHealthScore(for: s)
                     NuvoraCard(highlighted: true) {
-                        Text("Device Health Score")
-                            .font(.headline)
-                            .foregroundColor(colors.primaryText)
-                        Text("\(score) / 100")
-                            .font(.largeTitle.weight(.bold))
-                            .foregroundColor(score >= 75 ? colors.success : colors.warning)
-                        MetricProgressBar(percent: Double(score), color: score >= 75 ? colors.success : colors.warning)
+                        HStack {
+                            Spacer()
+                            HealthScoreGaugeView(
+                                score: score,
+                                label: score >= 75 ? "Healthy" : "Review"
+                            )
+                            Spacer()
+                        }
                         Text("Derived honestly from iOS storage headroom, thermal state, and Low Power Mode.")
                             .font(.caption2)
                             .foregroundColor(colors.mutedText)
                     }
+                    .nuvoraEntrance(delay: 0.04)
                 }
             }
             .padding(16)

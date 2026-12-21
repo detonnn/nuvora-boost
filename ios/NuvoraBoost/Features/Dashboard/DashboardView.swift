@@ -33,6 +33,7 @@ struct DashboardView: View {
                                 MetricStatColumn(label: "Free", value: NuvoraFormatters.formatBytes(s.availableStorageBytes))
                             }
                         }
+                        .nuvoraEntrance(delay: 0.04)
 
                         HStack(spacing: 12) {
                             NuvoraCard {

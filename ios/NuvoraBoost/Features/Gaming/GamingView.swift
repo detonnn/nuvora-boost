@@ -24,6 +24,7 @@ struct GamingView: View {
                             .font(.caption)
                             .foregroundColor(colors.secondaryText)
                     }
+                    .nuvoraEntrance(delay: 0.04)
                 }
             }
             .padding(16)

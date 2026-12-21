@@ -35,6 +35,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.nuvora.boost.core.ui.components.AsyncAppIcon
+import com.nuvora.boost.core.ui.components.NuvoraAnimatedSection
 import com.nuvora.boost.core.ui.components.NuvoraCard
 import com.nuvora.boost.core.ui.components.NuvoraTopBar
 import com.nuvora.boost.core.ui.components.SectionHeader
@@ -84,7 +85,9 @@ fun GamingScreen(
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             item(key = "profiles_header") {
-                SectionHeader(title = "Select Performance Profile")
+                NuvoraAnimatedSection(visible = true, delayMillis = 30) {
+                    SectionHeader(title = "Select Performance Profile")
+                }
             }
 
             items(items = PerformanceProfile.entries, key = { it.name }) { profile ->

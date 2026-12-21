@@ -4,6 +4,8 @@ import SwiftUI
 struct NuvoraBoostApp: App {
     @AppStorage("nuvora_theme_mode") private var themeModeRaw: String = NuvoraThemeMode.system.rawValue
     @StateObject private var historyStore = HistoryStore()
+    @State private var showSplash = true
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.colorScheme) private var systemColorScheme
 
     private var selectedTheme: NuvoraThemeMode {
@@ -20,10 +22,24 @@ struct NuvoraBoostApp: App {
 
     var body: some Scene {
         WindowGroup {
-            RootTabView()
-                .environmentObject(historyStore)
-                .environment(\.nuvoraPalette, effectivePalette)
-                .preferredColorScheme(selectedTheme.colorScheme)
+            Group {
+                if showSplash {
+                    NuvoraSplashView {
+                        if reduceMotion {
+                            showSplash = false
+                        } else {
+                            withAnimation(.easeInOut(duration: 0.24)) {
+                                showSplash = false
+                            }
+                        }
+                    }
+                } else {
+                    RootTabView()
+                        .environmentObject(historyStore)
+                }
+            }
+            .environment(\.nuvoraPalette, effectivePalette)
+            .preferredColorScheme(selectedTheme.colorScheme)
         }
     }
 }

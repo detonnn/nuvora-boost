@@ -1,5 +1,12 @@
 import SwiftUI
 
+enum NuvoraBrand {
+    static let forestGreen = Color(hex: 0x003320)
+    static let warmIvory = Color(hex: 0xFDF9E6)
+    static let sage = Color(hex: 0xE8EBDD)
+    static let limeAccent = Color(hex: 0xA1D94A)
+}
+
 enum NuvoraThemeMode: String, CaseIterable, Identifiable {
     case system = "System"
     case light = "Light"
@@ -33,40 +40,41 @@ struct NuvoraPalette {
     let success: Color
     let warning: Color
     let danger: Color
+    let limeAccent: Color = NuvoraBrand.limeAccent
 
     static let light = NuvoraPalette(
         isDark: false,
-        background: Color(hex: 0xF5F6F3),
-        surface: Color(hex: 0xFFFFFF),
-        elevatedSurface: Color(hex: 0xFFFFFF),
-        primaryAccent: Color(hex: 0x8BCF35),
-        secondaryAccent: Color(hex: 0xA7DC55),
-        primaryContainer: Color(hex: 0xEAF5D7),
-        onPrimary: Color(hex: 0x17211B),
-        primaryText: Color(hex: 0x17211B),
-        secondaryText: Color(hex: 0x788078),
-        mutedText: Color(hex: 0x8E968E),
-        divider: Color(hex: 0xE8ECE5),
-        trackBackground: Color(hex: 0xEBEEE8),
-        success: Color(hex: 0x26A269),
-        warning: Color(hex: 0xE5A72E),
-        danger: Color(hex: 0xE35D5D)
+        background: NuvoraBrand.warmIvory,       // #FDF9E6
+        surface: Color.white,
+        elevatedSurface: Color(hex: 0xF3F5EC),
+        primaryAccent: NuvoraBrand.forestGreen,  // #003320
+        secondaryAccent: NuvoraBrand.limeAccent, // #A1D94A
+        primaryContainer: NuvoraBrand.sage,      // #E8EBDD
+        onPrimary: NuvoraBrand.warmIvory,
+        primaryText: NuvoraBrand.forestGreen,
+        secondaryText: Color(hex: 0x4A5D52),
+        mutedText: Color(hex: 0x6E7F74),
+        divider: Color(hex: 0xDCE2D3),
+        trackBackground: NuvoraBrand.sage,
+        success: Color(hex: 0x1F8A5B),
+        warning: Color(hex: 0xD18F1B),
+        danger: Color(hex: 0xC94A4A)
     )
 
     static let dark = NuvoraPalette(
         isDark: true,
-        background: Color(hex: 0x101410),
-        surface: Color(hex: 0x1A211B),
-        elevatedSurface: Color(hex: 0x222B23),
-        primaryAccent: Color(hex: 0xA1D94A),
-        secondaryAccent: Color(hex: 0x83BB36),
-        primaryContainer: Color(hex: 0x26381D),
-        onPrimary: Color(hex: 0x101410),
-        primaryText: Color(hex: 0xF1F5EF),
-        secondaryText: Color(hex: 0xA2ADA0),
-        mutedText: Color(hex: 0x7E8A7D),
-        divider: Color(hex: 0x303A30),
-        trackBackground: Color(hex: 0x131814),
+        background: Color(hex: 0x071A12),        // Deep Forest Night
+        surface: Color(hex: 0x0E291E),           // Rich Forest Card
+        elevatedSurface: Color(hex: 0x143627),
+        primaryAccent: NuvoraBrand.limeAccent,   // #A1D94A
+        secondaryAccent: Color(hex: 0x84B838),
+        primaryContainer: Color(hex: 0x193D2D),
+        onPrimary: NuvoraBrand.forestGreen,
+        primaryText: NuvoraBrand.warmIvory,
+        secondaryText: Color(hex: 0xB6C6B9),
+        mutedText: Color(hex: 0x859989),
+        divider: Color(hex: 0x234736),
+        trackBackground: Color(hex: 0x0A2017),
         success: Color(hex: 0x42C77A),
         warning: Color(hex: 0xF0B84C),
         danger: Color(hex: 0xF07878)

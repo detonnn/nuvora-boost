@@ -26,6 +26,7 @@ struct RamView: View {
                                 .font(.caption2)
                                 .foregroundColor(colors.mutedText)
                         }
+                        .nuvoraEntrance(delay: 0.04)
                     }
                 }
                 .padding(16)

@@ -45,6 +45,7 @@ struct AiAssistantView: View {
                             MetricStatColumn(label: "Rollback", value: "\(lastRollbacks.count)")
                         }
                     }
+                    .nuvoraEntrance(delay: 0.04)
 
                     // 2. Quick File Actions
                     NuvoraCard {

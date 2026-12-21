@@ -28,6 +28,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.nuvora.boost.core.ui.components.MetricProgressBar
+import com.nuvora.boost.core.ui.components.NuvoraAnimatedSection
 import com.nuvora.boost.core.ui.components.NuvoraCard
 import com.nuvora.boost.core.ui.components.NuvoraTopBar
 import com.nuvora.boost.core.ui.components.SectionHeader
@@ -112,6 +113,7 @@ fun BatteryScreen(
             }
 
             item(key = "battery_charge_card") {
+                NuvoraAnimatedSection(visible = true, delayMillis = 30) {
                 NuvoraCard(highlighted = !state.isThermalWarningActive) {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
@@ -166,6 +168,7 @@ fun BatteryScreen(
                             value = if (bt.isPowerSaveMode) "Enabled" else "Off"
                         )
                     }
+                }
                 }
             }
 

@@ -32,6 +32,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.nuvora.boost.core.ui.components.MetricProgressBar
+import com.nuvora.boost.core.ui.components.NuvoraAnimatedSection
 import com.nuvora.boost.core.ui.components.NuvoraCard
 import com.nuvora.boost.core.ui.components.NuvoraTopBar
 import com.nuvora.boost.core.ui.components.SparklineChart
@@ -86,6 +87,7 @@ fun RamScreen(
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             item(key = "live_toggle") {
+                NuvoraAnimatedSection(visible = true, delayMillis = 30) {
                 NuvoraCard {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
@@ -116,6 +118,7 @@ fun RamScreen(
                             )
                         )
                     }
+                }
                 }
             }
 

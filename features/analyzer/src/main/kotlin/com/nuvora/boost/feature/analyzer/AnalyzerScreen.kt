@@ -32,6 +32,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.nuvora.boost.core.ui.components.HealthScoreGauge
 import com.nuvora.boost.core.ui.components.MetricProgressBar
+import com.nuvora.boost.core.ui.components.NuvoraAnimatedSection
 import com.nuvora.boost.core.ui.components.NuvoraCard
 import com.nuvora.boost.core.ui.components.NuvoraTopBar
 import com.nuvora.boost.core.ui.components.RecommendationCard
@@ -84,7 +85,8 @@ fun AnalyzerScreen(
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             item(key = "score_header") {
-                NuvoraCard(highlighted = true) {
+                NuvoraAnimatedSection(visible = true, delayMillis = 30) {
+                    NuvoraCard(highlighted = true) {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         verticalAlignment = Alignment.CenterVertically
@@ -164,6 +166,7 @@ fun AnalyzerScreen(
                             fontWeight = FontWeight.Medium
                         )
                     }
+                }
                 }
             }
 

@@ -42,7 +42,9 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.nuvora.boost.core.ui.components.HealthScoreGauge
 import com.nuvora.boost.core.ui.components.MetricProgressBar
+import com.nuvora.boost.core.ui.components.NuvoraAnimatedSection
 import com.nuvora.boost.core.ui.components.NuvoraCard
+import com.nuvora.boost.core.ui.components.NuvoraSkeletonCard
 import com.nuvora.boost.core.ui.components.RecommendationCard
 import com.nuvora.boost.core.ui.components.SectionHeader
 import com.nuvora.boost.core.ui.components.StatusPill
@@ -119,7 +121,16 @@ fun DashboardScreen(
                         }
                     }
                 } else {
-                    CircularProgressIndicator(color = colors.primaryAccent)
+                    Column(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .padding(horizontal = 16.dp, vertical = 12.dp),
+                        verticalArrangement = Arrangement.spacedBy(12.dp)
+                    ) {
+                        NuvoraSkeletonCard(height = 148.dp)
+                        NuvoraSkeletonCard(height = 96.dp)
+                        NuvoraSkeletonCard(height = 96.dp)
+                    }
                 }
             }
             return@Column
@@ -153,6 +164,7 @@ fun DashboardScreen(
         ) {
             state.statusBannerMessage?.let { msg ->
                 item(key = "banner") {
+                    NuvoraAnimatedSection(visible = true, delayMillis = 40) {
                     NuvoraCard(highlighted = true, padding = 14.dp) {
                         Row(
                             modifier = Modifier.fillMaxWidth(),
@@ -173,6 +185,7 @@ fun DashboardScreen(
                                 )
                             }
                         }
+                    }
                     }
                 }
             }

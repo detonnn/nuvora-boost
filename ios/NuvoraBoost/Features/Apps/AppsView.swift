@@ -22,6 +22,7 @@ struct AppsView: View {
                     .tint(colors.primaryAccent)
                     .foregroundColor(colors.onPrimary)
                 }
+                .nuvoraEntrance(delay: 0.04)
             }
             .padding(16)
         }

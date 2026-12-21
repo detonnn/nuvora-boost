@@ -60,6 +60,7 @@ import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.nuvora.boost.core.ui.components.MetricProgressBar
+import com.nuvora.boost.core.ui.components.NuvoraAnimatedSection
 import com.nuvora.boost.core.ui.components.NuvoraCard
 import com.nuvora.boost.core.ui.components.NuvoraTopBar
 import com.nuvora.boost.core.ui.components.StatusPill
@@ -257,6 +258,7 @@ private fun androidx.compose.foundation.layout.ColumnScope.ScannerTabContent(
         state.storageSnapshot?.let { storage ->
             val barColor = if (storage.usagePercent >= 88f) colors.danger else colors.success
             item(key = "storage_overview") {
+                NuvoraAnimatedSection(visible = true, delayMillis = 30) {
                 NuvoraCard(highlighted = true) {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
@@ -274,6 +276,7 @@ private fun androidx.compose.foundation.layout.ColumnScope.ScannerTabContent(
                         StorageStat("Used", Formatters.formatBytes(storage.usedBytes))
                         StorageStat("Available", Formatters.formatBytes(storage.availableBytes))
                     }
+                }
                 }
             }
         }

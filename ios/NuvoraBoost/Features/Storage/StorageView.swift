@@ -189,6 +189,7 @@ struct StorageView: View {
                             .disabled(viewModel.isScanning)
                         }
                     }
+                    .nuvoraEntrance(delay: 0.04)
 
                     if let msg = viewModel.lastOutcomeMessage {
                         NuvoraCard {

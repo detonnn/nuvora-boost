@@ -28,6 +28,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.nuvora.boost.core.ui.components.NuvoraAnimatedSection
 import com.nuvora.boost.core.ui.components.NuvoraCard
 import com.nuvora.boost.core.ui.components.NuvoraTopBar
 import com.nuvora.boost.core.ui.components.StatusPill
@@ -96,6 +97,7 @@ fun HistoryScreen(
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             item(key = "history_summary") {
+                NuvoraAnimatedSection(visible = true, delayMillis = 30) {
                 NuvoraCard(highlighted = true) {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
@@ -120,6 +122,7 @@ fun HistoryScreen(
                             color = colors.primaryAccent
                         )
                     }
+                }
                 }
             }
 

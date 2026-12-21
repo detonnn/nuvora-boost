@@ -13,6 +13,7 @@ struct HistoryView: View {
                             .font(.subheadline)
                             .foregroundColor(colors.secondaryText)
                     }
+                    .nuvoraEntrance(delay: 0.04)
                 } else {
                     ForEach(historyStore.records) { rec in
                         NuvoraCard {

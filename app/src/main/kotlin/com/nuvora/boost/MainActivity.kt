@@ -249,10 +249,21 @@ private fun NuvoraAppShell(
             }
         }
     ) { innerPadding ->
+        val reduceMotion = NuvoraTheme.reduceMotion
         NavHost(
             navController = navController,
             startDestination = NuvoraRoutes.SPLASH,
-            modifier = Modifier.padding(innerPadding)
+            modifier = Modifier.padding(innerPadding),
+            enterTransition = {
+                androidx.compose.animation.fadeIn(
+                    animationSpec = androidx.compose.animation.core.tween(if (reduceMotion) 0 else 220)
+                )
+            },
+            exitTransition = {
+                androidx.compose.animation.fadeOut(
+                    animationSpec = androidx.compose.animation.core.tween(if (reduceMotion) 0 else 180)
+                )
+            }
         ) {
             composable(NuvoraRoutes.SPLASH) {
                 SplashScreen(
