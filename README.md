@@ -233,54 +233,112 @@ Compatibility with other Android devices depends on available system APIs, manuf
 The project uses a modular Clean MVVM architecture with 13 Gradle modules.
 
 ```text
-NuvoraBoost/
+nuvora-boost/
 │
-├── app/
-│   └── Entry point, MainActivity, navigation,
-│       splash screen and dependency container
+├── .github/
+│   └── workflows/
+│       └── release.yml                      # Build, unit test & GitHub Release workflow
 │
-├── core/
-│   └── Shared Material 3 theme, reusable UI,
-│       vector icons, gauges and charts
+├── app/                                     # Entry point & navigation host
+│   ├── build.gradle.kts
+│   ├── proguard-rules.pro
+│   └── src/main/
+│       ├── AndroidManifest.xml
+│       ├── kotlin/com/nuvora/boost/
+│       │   ├── MainActivity.kt
+│       │   ├── NuvoraApp.kt
+│       │   └── ui/SplashScreen.kt
+│       └── res/
+│           ├── drawable/
+│           ├── mipmap-anydpi-v26/
+│           └── values/ (strings.xml, themes.xml)
 │
-├── domain/
-│   └── Pure Kotlin models, repository contracts,
-│       DeviceHealthAnalyzer and StorageFileClassifier
+├── core/                                    # Shared Material 3 theme, UI & utilities
+│   ├── build.gradle.kts
+│   └── src/main/kotlin/com/nuvora/boost/core/
+│       ├── ui/components/
+│       │   ├── AsyncAppIcon.kt
+│       │   └── NuvoraComponents.kt
+│       ├── ui/icons/NuvoraIcons.kt
+│       ├── ui/theme/NuvoraTheme.kt
+│       └── util/
+│           ├── DispatcherProvider.kt
+│           └── Formatters.kt
 │
-├── data/
-│   └── Android API integrations, SAF scanner,
-│       SHA-256 duplicate engine, Room and DataStore
+├── domain/                                  # Pure Kotlin models, policies & contracts
+│   ├── build.gradle.kts
+│   └── src/main/kotlin/com/nuvora/boost/domain/
+│       ├── analyzer/
+│       │   ├── DeviceHealthAnalyzer.kt
+│       │   ├── StorageFileClassifier.kt
+│       │   └── ThermalClassifier.kt
+│       ├── model/
+│       │   ├── CacheCleanModels.kt
+│       │   ├── DeviceReadings.kt
+│       │   ├── DeviceSnapshots.kt
+│       │   ├── FeatureModels.kt
+│       │   ├── HealthAndProfiles.kt
+│       │   └── MonitoringPolicy.kt
+│       └── repository/
+│           ├── DeviceRepositories.kt
+│           └── Repositories.kt
 │
-├── features/
-│   ├── dashboard/
-│   ├── ram/
-│   ├── storage/
-│   ├── battery/
-│   ├── apps/
-│   ├── gaming/
-│   ├── analyzer/
-│   ├── history/
-│   └── settings/
+├── data/                                    # Android APIs, SAF, Room & DataStore
+│   ├── build.gradle.kts
+│   ├── consumer-rules.pro
+│   └── src/main/kotlin/com/nuvora/boost/data/
+│       ├── apps/AndroidAppManagerRepository.kt
+│       ├── history/NuvoraHistoryDatabase.kt
+│       ├── monitor/
+│       │   ├── AndroidBatteryRepository.kt
+│       │   ├── AndroidDeviceMonitorRepository.kt
+│       │   ├── AndroidDeviceRepository.kt
+│       │   ├── AndroidMemoryRepository.kt
+│       │   ├── AndroidStorageRepository.kt
+│       │   └── AndroidThermalRepository.kt
+│       ├── settings/PreferencesSettingsRepository.kt
+│       └── storage/SafStorageCleanerRepository.kt
+│
+├── features/                                # 9 modular MVVM feature modules
+│   ├── analyzer/  (AnalyzerScreen, AnalyzerViewModel)
+│   ├── apps/      (AppsScreen, AppsViewModel)
+│   ├── battery/   (BatteryScreen, BatteryViewModel)
+│   ├── dashboard/ (DashboardScreen, DashboardViewModel)
+│   ├── gaming/    (GamingScreen, GamingViewModel)
+│   ├── history/   (HistoryScreen, HistoryViewModel)
+│   ├── ram/       (RamScreen, RamViewModel)
+│   ├── settings/  (SettingsScreen, SettingsViewModel)
+│   └── storage/   (StorageScreen, StorageViewModel)
+│
+├── gradle/
+│   ├── libs.versions.toml
+│   └── wrapper/
 │
 ├── signing/
-│   └── Local signing configuration
+│   └── nuvora-release-demo.keystore
 │
 ├── release/
-│   └── Release APK output
+│   ├── nuvora-boost-v1.0.0-release.apk
+│   ├── nuvora-boost-v1.0.1-release.apk
+│   └── nuvora-boost-v1.0.1-release.apk.sha256
 │
 ├── scripts/
-│   └── Realme C15 verification scripts
+│   └── verify-realme-c15.ps1
 │
 ├── docs/
 │   ├── assets/
 │   │   └── nuvora-boost-logo.png
-│   ├── PERMISSIONS_AND_PRIVACY.md
 │   ├── DEVICE_COMPATIBILITY.md
+│   ├── PERMISSIONS_AND_PRIVACY.md
 │   └── QA_REPORT.md
 │
 ├── build.gradle.kts
-├── settings.gradle.kts
-└── README.md
+├── gradle.properties
+├── gradlew / gradlew.bat
+├── keystore.properties.example
+├── LICENSE
+├── README.md
+└── settings.gradle.kts
 ```
 
 ### Architecture Principles
