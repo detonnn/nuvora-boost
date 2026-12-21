@@ -265,7 +265,7 @@ class DeviceHealthAnalyzer {
             list += Recommendation(
                 id = "thermal_elevated",
                 title = String.format("Elevated Device Temperature (%.1f°C)", batteryThermal.temperatureCelsius),
-                explanation = "Sustained temperatures above ${profile.thermalWarningCelsius}°C trigger SoC thermal throttling on the Helio G35 and accelerate lithium-ion aging.$chargingNote",
+                explanation = "Sustained temperatures above ${profile.thermalWarningCelsius}°C can trigger SoC thermal throttling and accelerate lithium-ion aging.$chargingNote",
                 expectedImpact = "Prevents thermal clock drops and preserves long-term battery capacity.",
                 category = RecommendationCategory.THERMAL,
                 severity = if (batteryThermal.temperatureCelsius >= 42.5f) RecommendationSeverity.CRITICAL else RecommendationSeverity.IMPORTANT,

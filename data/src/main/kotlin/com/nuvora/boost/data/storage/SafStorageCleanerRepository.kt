@@ -10,6 +10,7 @@ import androidx.core.content.ContextCompat
 import androidx.documentfile.provider.DocumentFile
 import com.nuvora.boost.core.util.DispatcherProvider
 import com.nuvora.boost.data.agent.AndroidFileAgentExecutor
+import com.nuvora.boost.data.device.AndroidDeviceProfileProvider
 import com.nuvora.boost.domain.agent.AgentActionPlan
 import com.nuvora.boost.domain.agent.AgentBatchExecutionReport
 import com.nuvora.boost.domain.agent.AgentRollbackRecord
@@ -33,17 +34,25 @@ import java.security.MessageDigest
 class SafStorageCleanerRepository(
     private val appContext: Context,
     private val monitorRepository: DeviceMonitorRepository,
-    private val dispatchers: DispatcherProvider
+    private val dispatchers: DispatcherProvider,
+    private val deviceProfileProvider: AndroidDeviceProfileProvider = AndroidDeviceProfileProvider(appContext)
 ) : StorageCleanerRepository {
 
     companion object {
-        // Bound SAF traversal so huge folder trees never exhaust heap on a 4 GB RAM device
+        // Bound SAF traversal so huge folder trees never exhaust heap on low-RAM devices
         private const val MAX_SCANNED_FILES = 3_500
         private const val MAX_HASH_BYTES_PER_FILE = 64L * 1024L * 1024L
     }
 
-    private val metadataCache = FileMetadataCache(maxEntries = 2_000)
-    private val sharedStorageScanner = SharedStorageScanner(metadataCache)
+    private val memoryTier by lazy { deviceProfileProvider.capture().memoryTier }
+    private val metadataCache by lazy { FileMetadataCache(maxEntries = memoryTier.recommendedCacheEntries) }
+    private val sharedStorageScanner by lazy {
+        SharedStorageScanner(
+            metadataCache = metadataCache,
+            maxScannedFiles = memoryTier.recommendedMaxScanFiles,
+            maxConcurrentHashes = memoryTier.recommendedHashConcurrency
+        )
+    }
     private val systemStorageInspector = SystemStorageInspector(appContext, dispatchers)
     private val agentExecutor = AndroidFileAgentExecutor(dispatchers)
 

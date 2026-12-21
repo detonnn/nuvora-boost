@@ -35,7 +35,9 @@ import java.util.Locale
  * - Cooperative pause & cancellation support.
  */
 class SharedStorageScanner(
-    private val metadataCache: FileMetadataCache
+    private val metadataCache: FileMetadataCache,
+    private val maxScannedFiles: Int = MAX_SCANNED_FILES,
+    private val maxConcurrentHashes: Int = MAX_CONCURRENT_HASHES
 ) {
     companion object {
         const val MAX_SCANNED_FILES = 10_000
@@ -85,7 +87,7 @@ class SharedStorageScanner(
             awaitIfPaused(isPaused)
             currentCoroutineContext().ensureActive()
 
-            if (totalScannedFiles >= MAX_SCANNED_FILES) {
+            if (totalScannedFiles >= maxScannedFiles) {
                 scanLimitReached = true
                 break
             }
@@ -319,7 +321,7 @@ class SharedStorageScanner(
             return items to 0L
         }
 
-        val semaphore = Semaphore(MAX_CONCURRENT_HASHES)
+        val semaphore = Semaphore(maxConcurrentHashes.coerceAtLeast(1))
         val hashesByUri = HashMap<String, String>(candidateUris.size)
 
         coroutineScope {

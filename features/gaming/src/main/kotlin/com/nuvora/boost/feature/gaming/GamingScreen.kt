@@ -136,7 +136,7 @@ fun GamingScreen(
             item(key = "gaming_prep_card") {
                 NuvoraCard(highlighted = state.activeProfile == PerformanceProfile.GAMING) {
                     Text(
-                        text = "Pre-Game Readiness Check (4 GB RAM / Helio G35)",
+                        text = "Pre-Game Readiness Check",
                         style = MaterialTheme.typography.titleMedium,
                         color = colors.primaryText
                     )

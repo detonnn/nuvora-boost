@@ -160,7 +160,7 @@ class GamingViewModel(
             ReadinessCheckItem(
                 label = "Thermal Headroom (${Formatters.formatTemperature(temp)})",
                 detail = if (tempOk) {
-                    "Cool starting temperature (< 38.5°C) delays Helio G35 / PowerVR GE8320 thermal throttling."
+                    "Cool starting temperature (< 38.5°C) delays SoC and GPU thermal throttling during gaming."
                 } else {
                     "Device is already warm (>= 38.5°C). Let it cool passively for 3–5 minutes before gaming."
                 },

@@ -340,7 +340,7 @@ fun SettingsScreen(
                     Text(
                         text = "• Zero Internet permission declared in AndroidManifest.xml.\n" +
                             "• Zero background polling services, wake locks, ads, or analytics SDKs.\n" +
-                            "• Designed for Android 10+ and tuned for Realme C15 (4 GB RAM / 64 GB / MediaTek Helio G35).\n" +
+                            "• Designed for Android 10+ (API 29–35) with adaptive profiles across manufacturers, RAM tiers, and screen sizes.\n" +
                             (state.hardwareInfo?.let { "• Running on: ${it.displayName} (API ${it.sdkInt}, ${it.processorInfo})" } ?: ""),
                         style = MaterialTheme.typography.bodySmall,
                         color = colors.secondaryText

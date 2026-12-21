@@ -6,6 +6,7 @@ import com.nuvora.boost.core.util.DefaultDispatcherProvider
 import com.nuvora.boost.data.ai.GroqAiStorageAssistant
 import com.nuvora.boost.data.ai.SecureAiKeyStore
 import com.nuvora.boost.data.apps.AndroidAppManagerRepository
+import com.nuvora.boost.data.device.AndroidDeviceProfileProvider
 import com.nuvora.boost.data.history.RoomHistoryRepository
 import com.nuvora.boost.data.monitor.AndroidBatteryRepository
 import com.nuvora.boost.data.monitor.AndroidDeviceMonitorRepository
@@ -65,11 +66,16 @@ class AppContainer(application: Application) {
         )
     }
 
+    val deviceProfileProvider: AndroidDeviceProfileProvider by lazy {
+        AndroidDeviceProfileProvider(application.applicationContext)
+    }
+
     val storageCleanerRepository: StorageCleanerRepository by lazy {
         SafStorageCleanerRepository(
             appContext = application.applicationContext,
             monitorRepository = monitorRepository,
-            dispatchers = dispatchers
+            dispatchers = dispatchers,
+            deviceProfileProvider = deviceProfileProvider
         )
     }
 

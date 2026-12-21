@@ -1084,7 +1084,7 @@ private fun PermissionRationaleDialog(
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(
                     text = if (permissionStatus == StoragePermissionStatus.LEGACY_REQUIRED) {
-                        "On Android 10 (Realme C15), storage access lets Nuvora Boost scan accessible shared storage automatically."
+                        "On Android 10 (API 29), storage access lets Nuvora Boost scan accessible shared storage automatically."
                     } else {
                         "Granting All Files Access allows Nuvora Boost to scan Downloads, Documents, Android/media, archives, APKs, temporary files, and duplicate files automatically."
                     },
