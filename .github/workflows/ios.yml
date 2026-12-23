@@ -34,7 +34,7 @@ jobs:
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
 
       - name: Select Xcode version
         run: |
@@ -96,7 +96,7 @@ jobs:
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
 
       - name: Check Apple Developer signing secrets
         id: check_secrets
@@ -217,7 +217,7 @@ jobs:
 
       - name: Upload signed IPA artifact
         if: steps.check_secrets.outputs.ready == 'true'
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: nuvora-boost-ios-ipa
           path: ${{ runner.temp }}/ipa_export/*.ipa
